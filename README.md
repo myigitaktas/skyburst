@@ -70,6 +70,12 @@ cd frontend && npm ci && npm run dev                                 # in a thir
 `mvn verify` runs the backend tests against real PostgreSQL, Kafka and Redis containers. `npm test` and `npm run lint`
 check the frontend. API documentation is at <http://localhost:8080/swagger-ui.html>.
 
+## Pictures
+
+The pictures in the encyclopedia come from the [NASA Image and Video Library](https://images.nasa.gov) and are used
+under NASA's [media guidelines](https://www.nasa.gov/nasa-brand-center/images-and-media/). They were cropped and scaled
+down. Each one is credited on its page. NASA does not endorse this project.
+
 ## Limits
 
 - Regions are circles. Observatories publish detailed probability maps, which are not evaluated.

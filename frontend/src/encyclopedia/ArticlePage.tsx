@@ -2,6 +2,7 @@ import { Link, useParams, useSearchParams } from 'react-router'
 import { allParagraphs, citedKeys, parseCitations, type Article, type Source } from './article'
 import { articles } from './articles'
 import { figures } from './figures'
+import { pictures, type Picture } from './images'
 
 export function ArticlePage() {
   const { slug } = useParams()
@@ -19,6 +20,7 @@ function ArticleView({ article }: { article: Article }) {
   const [address, setAddress] = useSearchParams()
   const detailed = address.get('version') === 'detailed'
   const Drawing = figures[article.slug]
+  const picture = pictures[article.slug]
   const visible = detailed ? allParagraphs(article) : [...article.short, article.inSkyburst]
   const numbers = numberSources(visible)
 
@@ -40,6 +42,7 @@ function ArticleView({ article }: { article: Article }) {
         </button>
       </div>
 
+      {picture && <CreditedPicture picture={picture} />}
       <Paragraphs paragraphs={article.short} numbers={numbers} />
       {Drawing && <Drawing />}
       {detailed &&
@@ -53,6 +56,22 @@ function ArticleView({ article }: { article: Article }) {
       <Paragraphs paragraphs={[article.inSkyburst]} numbers={numbers} />
       <SourceList sources={article.sources} numbers={numbers} />
     </article>
+  )
+}
+
+function CreditedPicture({ picture }: { picture: Picture }) {
+  return (
+    <figure className="figure">
+      <img src={picture.file} alt={picture.description} width={1200} height={800} />
+      <figcaption>
+        <span>
+          {picture.caption} Image, cropped:{' '}
+          <a href={picture.page} target="_blank" rel="noreferrer">
+            {picture.credit}
+          </a>
+        </span>
+      </figcaption>
+    </figure>
   )
 }
 

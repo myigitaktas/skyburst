@@ -2,6 +2,7 @@ import { Link } from 'react-router'
 import type { Article } from './article'
 import { eventArticles } from './articles'
 import { fromDetectorToMap } from './articles/fromDetectorToMap'
+import { pictures } from './images'
 
 export function EncyclopediaPage() {
   return (
@@ -29,6 +30,7 @@ function ArticleCard({ article }: { article: Article }) {
   return (
     <li>
       <Link to={article.slug}>
+        <img src={pictures[article.slug]?.file} alt="" width={1200} height={800} loading="lazy" />
         <strong>{article.title}</strong>
         <span>{article.teaser}</span>
       </Link>

@@ -509,6 +509,18 @@ select {
   gap: 14px;
 }
 
+.article-cards img {
+  margin-bottom: 8px;
+}
+
+.article-cards img,
+.figure img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 8px;
+}
+
 .article-cards a {
   display: grid;
   align-content: start;

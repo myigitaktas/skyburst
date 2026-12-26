@@ -5,6 +5,7 @@ import { ArticlePage } from './ArticlePage'
 import { EncyclopediaPage } from './EncyclopediaPage'
 import { articles } from './articles'
 import { figures } from './figures'
+import { pictures } from './images'
 
 afterEach(cleanup)
 
@@ -49,6 +50,14 @@ describe('encyclopedia', () => {
 
   it('has a drawing for every article', () => {
     expect(Object.keys(figures).sort()).toEqual(articles.map((article) => article.slug).sort())
+  })
+
+  it('has a credited NASA picture for every article', () => {
+    expect(Object.keys(pictures).sort()).toEqual(articles.map((article) => article.slug).sort())
+    for (const { credit, page } of Object.values(pictures)) {
+      expect(credit).toContain('NASA')
+      expect(page).toMatch(/^https:\/\/images\.nasa\.gov\/details\//)
+    }
   })
 
   it('offers a way back from an unknown article', () => {
