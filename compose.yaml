@@ -1,0 +1,111 @@
+# Ports are published on 127.0.0.1 only, so nothing here is reachable from other machines.
+name: skyburst
+
+services:
+  postgres:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_DB: skyburst
+      POSTGRES_USER: skyburst
+      POSTGRES_PASSWORD: ${DATABASE_PASSWORD:-skyburst}
+    ports: ["127.0.0.1:5432:5432"]
+    volumes: ["postgres:/var/lib/postgresql/data"]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U skyburst"]
+      interval: 5s
+      retries: 12
+
+  kafka:
+    image: apache/kafka:4.1.0
+    environment:
+      KAFKA_NODE_ID: 1
+      KAFKA_PROCESS_ROLES: broker,controller
+      KAFKA_CONTROLLER_QUORUM_VOTERS: 1@localhost:9093
+      KAFKA_CONTROLLER_LISTENER_NAMES: CONTROLLER
+      KAFKA_LISTENERS: INTERNAL://:19092,HOST://:9092,CONTROLLER://:9093
+      KAFKA_ADVERTISED_LISTENERS: INTERNAL://kafka:19092,HOST://localhost:9092
+      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: INTERNAL:PLAINTEXT,HOST:PLAINTEXT,CONTROLLER:PLAINTEXT
+      KAFKA_INTER_BROKER_LISTENER_NAME: INTERNAL
+      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
+      KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR: 1
+      KAFKA_TRANSACTION_STATE_LOG_MIN_ISR: 1
+      KAFKA_AUTO_CREATE_TOPICS_ENABLE: "false"
+      KAFKA_LOG_DIRS: /var/lib/kafka/data
+    ports: ["127.0.0.1:9092:9092"]
+    volumes: ["kafka:/var/lib/kafka/data"]
+    healthcheck:
+      test: ["CMD-SHELL", "/opt/kafka/bin/kafka-broker-api-versions.sh --bootstrap-server localhost:19092 > /dev/null"]
+      interval: 5s
+      timeout: 10s
+      retries: 12
+
+  redis:
+    image: redis:8-alpine
+    # Holds only data that can be rebuilt, so it is bounded and never written to disk.
+    command: redis-server --save "" --maxmemory 64mb --maxmemory-policy allkeys-lru
+    ports: ["127.0.0.1:6379:6379"]
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      retries: 12
+
+  ingest-service:
+    build:
+      context: .
+      args: { SERVICE: ingest-service }
+    environment:
+      KAFKA_BOOTSTRAP_SERVERS: kafka:19092
+      SKYBURST_SOURCE_MODE: ${SKYBURST_SOURCE_MODE:-replay}
+      SKYBURST_SOURCE_GROUP_ID: ${SKYBURST_SOURCE_GROUP_ID:-skyburst-ingest}
+      GCN_CLIENT_ID: ${GCN_CLIENT_ID:-}
+      GCN_CLIENT_SECRET: ${GCN_CLIENT_SECRET:-}
+    depends_on:
+      kafka: { condition: service_healthy }
+      event-service: { condition: service_healthy }
+
+  event-service:
+    build:
+      context: .
+      args: { SERVICE: event-service }
+    environment:
+      KAFKA_BOOTSTRAP_SERVERS: kafka:19092
+      DATABASE_URL: jdbc:postgresql://postgres:5432/skyburst
+      DATABASE_PASSWORD: ${DATABASE_PASSWORD:-skyburst}
+      REDIS_HOST: redis
+    ports: ["127.0.0.1:8080:8080"]
+    depends_on:
+      kafka: { condition: service_healthy }
+      postgres: { condition: service_healthy }
+      redis: { condition: service_healthy }
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://localhost:8080/actuator/health/readiness"]
+      interval: 5s
+      retries: 24
+
+  frontend:
+    build: frontend
+    ports: ["127.0.0.1:3000:8080"]
+    depends_on:
+      event-service: { condition: service_healthy }
+
+  prometheus:
+    image: prom/prometheus:v3.8.0
+    profiles: [monitoring]
+    volumes: ["./deploy/prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro"]
+    ports: ["127.0.0.1:9090:9090"]
+
+  grafana:
+    image: grafana/grafana:12.3.0
+    profiles: [monitoring]
+    environment:
+      GF_AUTH_ANONYMOUS_ENABLED: "true"
+      GF_AUTH_DISABLE_LOGIN_FORM: "true"
+      GF_DASHBOARDS_DEFAULT_HOME_DASHBOARD_PATH: /var/lib/grafana/dashboards/skyburst.json
+    volumes:
+      - ./deploy/grafana/provisioning:/etc/grafana/provisioning:ro
+      - ./deploy/grafana/dashboards:/var/lib/grafana/dashboards:ro
+    ports: ["127.0.0.1:3001:3000"]
+
+volumes:
+  postgres:
+  kafka:
