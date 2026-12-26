@@ -32,6 +32,12 @@ export function skyProjection(width: number, height: number, margin: number): Ge
     )
 }
 
+export const MAP_WIDTH = 1000
+export const MAP_HEIGHT = 510
+
+/** The projection of the sky map. Anything drawn on top of the map has to use it as well. */
+export const mapProjection = skyProjection(MAP_WIDTH, MAP_HEIGHT, 6)
+
 /** Converts a galactic longitude on the plane of the Milky Way to right ascension and declination. */
 export function galacticPlane(longitude: number): [number, number] {
   const poleRa = 192.85948

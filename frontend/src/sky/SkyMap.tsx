@@ -1,15 +1,10 @@
 import { geoCircle, geoGraticule, geoPath } from 'd3-geo'
-import { useMemo, useState } from 'react'
+import { useMemo, useState, type ReactNode } from 'react'
 import type { Messenger, SkyEvent, Watch } from '../api'
 import { MESSENGERS, eventTitle } from '../format'
-import { galacticPlane, skyProjection } from './projection'
+import { MAP_HEIGHT, MAP_WIDTH, galacticPlane, mapProjection } from './projection'
 
-const WIDTH = 1000
-const HEIGHT = 510
-const MARGIN = 6
-
-const projection = skyProjection(WIDTH, HEIGHT, MARGIN)
-const path = geoPath(projection)
+const path = geoPath(mapProjection)
 
 const outline = path({ type: 'Sphere' }) ?? ''
 const grid = path(geoGraticule().step([30, 30]).extentMajor([[-180, -90], [180, 90]])()) ?? ''
@@ -18,14 +13,14 @@ const milkyWay =
     type: 'LineString',
     coordinates: Array.from({ length: 121 }, (_, i) => galacticPlane(i * 3)),
   }) ?? ''
-const galacticCentre = projection(galacticPlane(0)) ?? [0, 0]
+const galacticCentre = mapProjection(galacticPlane(0)) ?? [0, 0]
 const hourLabels = [3, 6, 9, 12, 15, 18, 21].map((hour) => ({
   text: `${hour}h`,
-  point: projection([hour * 15, 0]) ?? [0, 0],
+  point: mapProjection([hour * 15, 0]) ?? [0, 0],
 }))
 const declinationLabels = [-60, -30, 30, 60].map((dec) => ({
   text: `${dec > 0 ? '+' : '−'}${Math.abs(dec)}°`,
-  point: projection([180, dec]) ?? [0, 0],
+  point: mapProjection([180, dec]) ?? [0, 0],
 }))
 
 /** Shapes differ as well as colours, so the kinds stay distinguishable without colour vision. */
@@ -44,7 +39,7 @@ interface PlacedEvent {
 
 function place(event: SkyEvent): PlacedEvent[] {
   if (event.ra === null || event.dec === null) return []
-  const point = projection([event.ra, event.dec])
+  const point = mapProjection([event.ra, event.dec])
   if (!point) return []
   const region = event.errorRadius ? path(circle(event.ra, event.dec, event.errorRadius)) : null
   return [{ event, x: point[0], y: point[1], region }]
@@ -58,9 +53,11 @@ interface Props {
   watches: Watch[]
   selectedId: string | null
   onSelect: (id: string) => void
+  /** Extra SVG content drawn on top of the map. */
+  children?: ReactNode
 }
 
-export function SkyMap({ events, watches, selectedId, onSelect }: Props) {
+export function SkyMap({ events, watches, selectedId, onSelect, children }: Props) {
   const [hoveredId, setHoveredId] = useState<string | null>(null)
   // Oldest first, so that the newest event is drawn on top.
   const placed = useMemo(() => events.flatMap(place).reverse(), [events])
@@ -68,7 +65,7 @@ export function SkyMap({ events, watches, selectedId, onSelect }: Props) {
 
   return (
     <figure className="sky-map">
-      <svg viewBox={`0 0 ${WIDTH} ${HEIGHT}`} role="group" aria-label="Map of the sky with recent events">
+      <svg viewBox={`0 0 ${MAP_WIDTH} ${MAP_HEIGHT}`} role="group" aria-label="Map of the sky with recent events">
         <path className="sky" d={outline} />
         <path className="milky-way" d={milkyWay} />
         <path className="grid" d={grid} />
@@ -135,13 +132,14 @@ export function SkyMap({ events, watches, selectedId, onSelect }: Props) {
           <text
             key={event.id}
             className="event-label"
-            x={x + (x > WIDTH / 2 ? -14 : 14)}
+            x={x + (x > MAP_WIDTH / 2 ? -14 : 14)}
             y={y - 10}
-            textAnchor={x > WIDTH / 2 ? 'end' : 'start'}
+            textAnchor={x > MAP_WIDTH / 2 ? 'end' : 'start'}
           >
             {event.mission} · {eventTitle(event)}
           </text>
         ))}
+        {children}
       </svg>
       <figcaption>
         {(Object.keys(MESSENGERS) as Messenger[]).map((messenger) => (
