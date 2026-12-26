@@ -14,9 +14,11 @@ export const FIGURE_HEIGHT = 250
 export function Figure({ description, caption, children }: Props) {
   return (
     <figure className="figure">
-      <svg viewBox={`0 0 ${FIGURE_WIDTH} ${FIGURE_HEIGHT}`} role="img" aria-label={description}>
-        {children}
-      </svg>
+      <div className="drawing">
+        <svg viewBox={`0 0 ${FIGURE_WIDTH} ${FIGURE_HEIGHT}`} role="img" aria-label={description}>
+          {children}
+        </svg>
+      </div>
       <figcaption>{caption} Simplified drawing, not measured data.</figcaption>
     </figure>
   )
