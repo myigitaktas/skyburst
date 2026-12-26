@@ -470,6 +470,200 @@ select {
   cursor: pointer;
 }
 
+/* Articles */
+
+.reading {
+  max-width: 760px;
+  margin: 0 auto;
+  display: grid;
+  gap: 14px;
+  font-size: 17px;
+  line-height: 1.6;
+}
+
+.reading section {
+  display: grid;
+  gap: 14px;
+}
+
+.reading h3 {
+  font-size: 20px;
+  margin-top: 14px;
+}
+
+.page-title {
+  font-size: 32px;
+  line-height: 1.2;
+}
+
+.teaser {
+  color: var(--muted);
+  font-size: 19px;
+}
+
+.article-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+  gap: 14px;
+}
+
+.article-cards a {
+  display: grid;
+  align-content: start;
+  height: 100%;
+  gap: 4px;
+  padding: 14px;
+  border-radius: 10px;
+  background: var(--panel);
+  color: var(--text);
+  text-decoration: none;
+}
+
+.article-cards a:hover {
+  background: #1c2645;
+}
+
+.article-cards span {
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.45;
+}
+
+.version-switch {
+  display: flex;
+  width: max-content;
+  border: 1px solid #465274;
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+.version-switch button {
+  border: 0;
+  padding: 7px 18px;
+  background: none;
+  color: var(--muted);
+  font: inherit;
+  font-size: 15px;
+  cursor: pointer;
+}
+
+.version-switch button[aria-pressed='true'] {
+  background: #2766c4;
+  color: #fff;
+}
+
+.version-switch button:focus-visible {
+  outline-offset: -3px;
+}
+
+.citation {
+  font-size: 13px;
+  text-decoration: none;
+}
+
+.sources {
+  font-size: 14px;
+  color: var(--muted);
+}
+
+.sources ol {
+  list-style: decimal;
+  padding-left: 22px;
+}
+
+.sources li:target {
+  color: var(--text);
+}
+
+/* Drawings */
+
+.figure svg {
+  display: block;
+  width: 100%;
+  border-radius: 10px;
+  background: #070b17;
+}
+
+.figure figcaption {
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.figure text {
+  fill: var(--muted);
+  font-size: 13px;
+}
+
+.figure .figure-title {
+  fill: var(--text);
+  font-size: 15px;
+}
+
+.figure .small {
+  font-size: 12px;
+}
+
+.figure .axis,
+.figure .mark {
+  fill: none;
+  stroke: #465274;
+}
+
+.figure .curve {
+  fill: none;
+  stroke-width: 2;
+  stroke-linejoin: round;
+}
+
+.figure .curve.wide {
+  stroke-width: 6;
+  stroke-linecap: round;
+}
+
+.figure .electromagnetic {
+  fill: var(--electromagnetic);
+}
+
+.figure .neutrino {
+  fill: var(--neutrino);
+}
+
+.figure .curve.electromagnetic {
+  fill: none;
+  stroke: var(--electromagnetic);
+}
+
+.figure .curve.gravitational-wave {
+  fill: none;
+  stroke: var(--gravitational-wave);
+}
+
+.figure .unlit {
+  fill: #465274;
+}
+
+.figure .box {
+  fill: var(--panel);
+  stroke: #465274;
+}
+
+.figure .arrow {
+  fill: none;
+  stroke: var(--text);
+  stroke-width: 1.5;
+}
+
+.figure .figure-sky {
+  fill: none;
+  stroke: #465274;
+}
+
+.figure .strip {
+  fill: none;
+  stroke: var(--electromagnetic);
+  stroke-width: 9;
+}
+
 @media (max-width: 1000px) {
   .live-layout {
     grid-template-columns: minmax(0, 1fr);

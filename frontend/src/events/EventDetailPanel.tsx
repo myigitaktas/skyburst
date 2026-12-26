@@ -1,5 +1,7 @@
 import { useCallback, type ReactNode } from 'react'
+import { Link } from 'react-router'
 import { fetchEvent, rawNoticeUrl, type RelatedEvent, type Revision, type SkyEvent } from '../api'
+import { articleAbout } from '../encyclopedia/articles'
 import { ALERT_TYPES, MESSENGERS, degrees, eventTitle, falseAlarm, position, utc } from '../format'
 import { MessengerIcon } from '../sky/SkyMap'
 import { useResource } from '../useResource'
@@ -36,6 +38,7 @@ export function EventDetailPanel({ eventId, version, onSelect, onClose }: Props)
 }
 
 function Facts({ event }: { event: SkyEvent }) {
+  const article = articleAbout(event)
   return (
     <>
       <h2>
@@ -63,6 +66,9 @@ function Facts({ event }: { event: SkyEvent }) {
           <Fact label="Noise like this">{falseAlarm(event.falseAlarmRate)}</Fact>
         )}
       </dl>
+      <p>
+        <Link to={`/encyclopedia/${article.slug}`}>What is this? Read about {article.title.toLowerCase()}</Link>
+      </p>
     </>
   )
 }
