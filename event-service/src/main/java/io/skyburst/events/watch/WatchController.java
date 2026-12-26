@@ -4,7 +4,9 @@ import jakarta.validation.Valid;
 import java.util.List;
 import java.util.UUID;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.ProblemDetail;
 import org.springframework.web.bind.annotation.DeleteMapping;
+import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -25,12 +27,9 @@ class WatchController {
 
     static final String OWNER_HEADER = "X-Watcher-Id";
 
-    private static final int MAX_WATCHES = 20;
-    private static final int NOTIFICATION_LIMIT = 50;
+    private final WatchService watches;
 
-    private final WatchRepository watches;
-
-    WatchController(WatchRepository watches) {
+    WatchController(WatchService watches) {
         this.watches = watches;
     }
 
@@ -42,19 +41,7 @@ class WatchController {
     @PostMapping("/watches")
     @ResponseStatus(HttpStatus.CREATED)
     Watch add(@RequestHeader(OWNER_HEADER) UUID owner, @Valid @RequestBody WatchRequest request) {
-        if (watches.findByOwner(owner).size() >= MAX_WATCHES) {
-            throw new ResponseStatusException(HttpStatus.CONFLICT, "At most " + MAX_WATCHES + " watches are allowed");
-        }
-        var watch = new Watch(
-                UUID.randomUUID(),
-                request.name().strip(),
-                request.mission(),
-                request.messenger(),
-                request.ra(),
-                request.dec(),
-                request.radius());
-        watches.add(owner, watch);
-        return watch;
+        return watches.add(owner, request);
     }
 
     @DeleteMapping("/watches/{id}")
@@ -67,6 +54,11 @@ class WatchController {
 
     @GetMapping("/notifications")
     List<Notification> notifications(@RequestHeader(OWNER_HEADER) UUID owner) {
-        return watches.findNotifications(owner, NOTIFICATION_LIMIT);
+        return watches.findNotifications(owner);
+    }
+
+    @ExceptionHandler
+    ProblemDetail tooManyWatches(TooManyWatchesException e) {
+        return ProblemDetail.forStatusAndDetail(HttpStatus.CONFLICT, e.getMessage());
     }
 }

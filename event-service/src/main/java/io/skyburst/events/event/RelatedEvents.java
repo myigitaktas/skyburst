@@ -26,7 +26,7 @@ final class RelatedEvents {
     }
 
     private static RelatedEvent compare(SkyEvent event, SkyEvent candidate) {
-        if (!event.isLocalized() || !candidate.isLocalized()) {
+        if (!event.hasPosition() || !candidate.hasPosition()) {
             return new RelatedEvent(candidate, null, null);
         }
         double separation = Sky.separation(event.ra(), event.dec(), candidate.ra(), candidate.dec());

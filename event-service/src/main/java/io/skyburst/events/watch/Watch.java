@@ -26,7 +26,7 @@ record Watch(
 
     /** True when the event's error region reaches into the circle. */
     private boolean mayBeInside(SkyEvent event) {
-        if (!event.isLocalized()) {
+        if (!event.hasPosition()) {
             return false;
         }
         double eventRadius = event.errorRadius() == null ? 0 : event.errorRadius();

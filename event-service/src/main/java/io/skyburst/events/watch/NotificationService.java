@@ -1,16 +1,18 @@
 package io.skyburst.events.watch;
 
 import io.skyburst.events.SkyburstProperties;
+import io.skyburst.events.event.EventRevised;
 import io.skyburst.events.event.EventStatus;
 import io.skyburst.events.event.SkyEvent;
 import java.time.Duration;
 import java.util.Set;
 import java.util.UUID;
 import java.util.stream.Collectors;
+import org.springframework.context.event.EventListener;
 import org.springframework.stereotype.Service;
 
 @Service
-public class NotificationService {
+class NotificationService {
 
     private final WatchRepository watches;
     private final Duration cooldown;
@@ -21,17 +23,20 @@ public class NotificationService {
     }
 
     /**
-     * Notifies matching watches about a new revision. Must run in the transaction that stored the revision.
+     * Notifies matching watches about a new revision. Runs in the transaction that stored
+     * the revision, so a stored revision and its notifications cannot get separated.
      *
      * <p>A mission may refine an event several times a minute, so updates within the cooldown are left out. A
      * retraction always goes to everyone who was told about the event, and to nobody else.
      */
-    public void notifyWatchers(SkyEvent event, long revisionId) {
+    @EventListener
+    void notifyWatchers(EventRevised revised) {
+        SkyEvent event = revised.event();
         if (event.test()) {
             return;
         }
         for (UUID watchId : recipients(event)) {
-            watches.addNotification(watchId, event.id(), revisionId);
+            watches.addNotification(watchId, event.id(), revised.revisionId());
         }
     }
 

@@ -25,7 +25,7 @@ public record SkyEvent(
         Double falseAlarmRate,
         int revisionCount) {
 
-    public boolean isLocalized() {
+    public boolean hasPosition() {
         return ra != null && dec != null;
     }
 }
