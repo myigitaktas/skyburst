@@ -1,7 +1,8 @@
 import { cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
-import { App } from './App'
-import type { SkyEvent } from './api'
+import { MemoryRouter } from 'react-router'
+import { App } from '../App'
+import type { SkyEvent } from '../api'
 
 const burst: SkyEvent = {
   id: 'e1',
@@ -43,13 +44,20 @@ beforeEach(() => {
   )
 })
 
+const openApp = () =>
+  render(
+    <MemoryRouter>
+      <App />
+    </MemoryRouter>,
+  )
+
 afterEach(() => {
   cleanup()
   vi.unstubAllGlobals()
 })
 
 it('opens the details of an event chosen on the map', async () => {
-  render(<App />)
+  openApp()
 
   fireEvent.click(await screen.findByRole('button', { name: 'Fermi GRB 260301A' }))
 
@@ -58,7 +66,7 @@ it('opens the details of an event chosen on the map', async () => {
 })
 
 it('says which events are simulated or retracted', async () => {
-  render(<App />)
+  openApp()
 
   expect(await screen.findByText('Simulated')).toBeTruthy()
   expect(screen.getByText('Retracted')).toBeTruthy()
