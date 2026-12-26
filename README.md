@@ -11,7 +11,8 @@ You can
 - see gamma-ray bursts, high-energy neutrinos, gravitational waves and fast radio bursts as they are reported,
 - follow how an event was refined or withdrawn, down to the original notices,
 - find events of other observatories that agree in time and position,
-- watch a region of the sky and get notified when something happens there.
+- watch a region of the sky and get notified when something happens there,
+- learn to read the map in a guide with examples, and read about each kind of event in an encyclopedia with sources.
 
 ## Run it
 
