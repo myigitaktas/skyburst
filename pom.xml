@@ -16,6 +16,7 @@
   <modules>
     <module>notice-contract</module>
     <module>ingest-service</module>
+    <module>event-service</module>
   </modules>
 
   <properties>

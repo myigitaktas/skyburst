@@ -3,6 +3,7 @@ package io.skyburst.ingest.notice;
 import io.skyburst.contract.AlertType;
 import io.skyburst.contract.Messenger;
 import io.skyburst.contract.NormalizedNotice;
+import io.skyburst.contract.Sky;
 import java.time.Instant;
 import java.util.Map;
 import java.util.Set;
@@ -59,7 +60,7 @@ class GcnNoticeFormat implements NoticeFormat {
         Double dec = Fields.number(json, "dec");
         boolean localized = ra != null && dec != null;
         if (localized) {
-            Sky.requireValid(ra, dec);
+            requireOnSphere(ra, dec);
         }
 
         return new NormalizedNotice(
@@ -84,6 +85,12 @@ class GcnNoticeFormat implements NoticeFormat {
                 raw.topic(),
                 Fields.sha256(raw.payload()),
                 storedPayload(raw, json));
+    }
+
+    private static void requireOnSphere(double ra, double dec) {
+        if (ra < 0 || ra > 360 || dec < -90 || dec > 90) {
+            throw new UnreadableNoticeException("Position outside the sky: ra=" + ra + ", dec=" + dec);
+        }
     }
 
     private static String externalId(JsonNode json) {
