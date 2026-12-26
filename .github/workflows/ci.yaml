@@ -1,0 +1,50 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  backend:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v6
+        with: { distribution: temurin, java-version: 21, cache: maven }
+      # Integration tests start PostgreSQL, Kafka and Redis with Testcontainers.
+      - run: mvn -B -ntp verify
+
+  frontend:
+    runs-on: ubuntu-latest
+    defaults:
+      run: { working-directory: frontend }
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with: { node-version: 22, cache: npm, cache-dependency-path: frontend/package-lock.json }
+      - run: npm ci
+      - run: npm audit --omit=dev --audit-level=high
+      - run: npm run lint
+      - run: npm test
+      - run: npm run build
+
+  # Builds the real images and checks that a simulated notice reaches the browser's side of the system.
+  system:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - run: docker compose --profile monitoring up --build --detach --wait --wait-timeout 300
+      - name: Wait for a retracted event
+        run: |
+          for attempt in $(seq 45); do
+            if curl -fsS http://localhost:3000/api/events | grep -q '"status":"RETRACTED"'; then exit 0; fi
+            sleep 2
+          done
+          exit 1
+      - run: curl -fsS http://localhost:3000/ | grep -q '<title>Skyburst</title>'
+      - if: failure()
+        run: docker compose logs --tail 200
