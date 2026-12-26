@@ -476,6 +476,7 @@ select {
   max-width: 760px;
   margin: 0 auto;
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 14px;
   font-size: 17px;
   line-height: 1.6;
@@ -483,6 +484,7 @@ select {
 
 .reading section {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 14px;
 }
 
@@ -575,13 +577,61 @@ select {
   color: var(--text);
 }
 
+/* Guide */
+
+.guide {
+  max-width: 860px;
+}
+
+.guide .panel {
+  font-size: 15px;
+}
+
+.callout circle {
+  fill: var(--text);
+}
+
+.callout text {
+  fill: #070b17;
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.callouts {
+  display: grid;
+  gap: 8px;
+  list-style: decimal;
+  padding-left: 24px;
+}
+
+.explained {
+  grid-template-columns: 1fr;
+}
+
+.explained > div {
+  display: grid;
+  grid-template-columns: 130px minmax(0, 1fr);
+  gap: 16px;
+}
+
+.explained dt {
+  color: var(--text);
+  font-size: 15px;
+  font-weight: 600;
+}
+
 /* Drawings */
 
-.figure svg {
-  display: block;
-  width: 100%;
+.drawing {
+  overflow-x: auto;
   border-radius: 10px;
   background: #070b17;
+}
+
+.drawing svg {
+  display: block;
+  width: 100%;
+  min-width: 540px;
 }
 
 .figure figcaption {
@@ -686,6 +736,16 @@ select {
     white-space: nowrap;
   }
 
+  .version-switch button {
+    padding: 7px 10px;
+    font-size: 14px;
+  }
+
+  .explained > div {
+    grid-template-columns: 1fr;
+    gap: 2px;
+  }
+
   .history li {
     grid-template-columns: minmax(0, 1fr) auto;
     gap: 0 12px;
@@ -705,5 +765,20 @@ select {
 
   .event-label {
     font-size: 24px;
+  }
+}
+
+@media (max-width: 480px) {
+  nav a {
+    padding-inline: 8px;
+    font-size: 14px;
+  }
+
+  .callout circle {
+    r: 20px;
+  }
+
+  .callout text {
+    font-size: 25px;
   }
 }
