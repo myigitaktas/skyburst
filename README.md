@@ -1,0 +1,79 @@
+# Skyburst
+
+Stars explode, neutron stars collide, and within seconds observatories tell each other where to look. NASA distributes these
+alerts through the [General Coordinates Network](https://gcn.nasa.gov) (GCN). Skyburst listens to them, follows each
+event as its position gets refined, and shows everything on a live map of the sky.
+
+![Skyburst showing a simulated gamma-ray burst](docs/skyburst.png)
+
+You can
+
+- see gamma-ray bursts, high-energy neutrinos, gravitational waves and fast radio bursts as they are reported,
+- follow how an event was refined or withdrawn, down to the original notices,
+- find events of other observatories that agree in time and position,
+- watch a region of the sky and get notified when something happens there.
+
+## Run it
+
+You need Docker.
+
+```sh
+docker compose up --build
+```
+
+Open <http://localhost:3000>. A simulated run starts immediately and repeats every few minutes: a gamma-ray burst seen by
+three spacecraft, a neutrino track, an X-ray transient that is withdrawn, a radio burst, a neutron star merger and a
+galactic supernova. Simulated events are invented and marked as such.
+
+For **real notices**, copy `.env.example` to `.env`, add your free GCN credentials and start again. Credentials stay on
+your machine.
+
+Metrics are optional: `docker compose --profile monitoring up --build` adds Grafana at <http://localhost:3001>.
+
+## How it works
+
+```mermaid
+flowchart LR
+  GCN[NASA GCN<br>Kafka] --> ingest[ingest-service]
+  replay[Simulated<br>scenarios] --> ingest
+  ingest -->|skyburst.notices| events[event-service]
+  ingest -->|unreadable| rejected[(rejected topic)]
+  events --> pg[(PostgreSQL)]
+  events <--> redis[(Redis)]
+  events -->|REST, server-sent events| web[React sky map]
+```
+
+| Part | Job | Why this technology |
+| --- | --- | --- |
+| `ingest-service` | Translates the notices of a dozen missions into one format | GCN itself is a Kafka broker, so the source decides this one |
+| Kafka topic | Separates receiving from processing | Notices are safe while the database or `event-service` is down, and history can be replayed after a bug fix |
+| `event-service` | Builds events, finds related ones, notifies watchers, serves the API | Spring Boot covers Kafka, transactions and HTTP in one place |
+| PostgreSQL | Stores every notice and the current state | Constraints make repeated deliveries harmless, `json` keeps each notice as it was sent |
+| Redis | Tells all service instances about changes and shares the event list between them | A browser is usually connected to a different instance than the one that stored the notice |
+| React | Draws the map | The page updates in many places when one event changes |
+
+[docs/architecture.md](docs/architecture.md) explains the decisions and their limits.
+
+## Develop
+
+Java 21, Maven, Node 22 and Docker are needed.
+
+```sh
+docker compose up -d postgres kafka redis
+mvn package
+java -jar event-service/target/event-service-0.1.0-SNAPSHOT.jar
+java -jar ingest-service/target/ingest-service-0.1.0-SNAPSHOT.jar   # in a second terminal
+cd frontend && npm ci && npm run dev                                 # in a third
+```
+
+`mvn verify` runs the backend tests against real PostgreSQL, Kafka and Redis containers. `npm test` and `npm run lint`
+check the frontend. API documentation is at <http://localhost:8080/swagger-ui.html>.
+
+## Limits
+
+- Regions are circles. Observatories publish detailed probability maps, which are not evaluated.
+- Gravitational-wave events have no position here, because it exists only in such a map.
+- "Possibly related" means compatible, not proven. The chance of a coincidence is not calculated.
+- Visitors are told apart by a random identifier in their browser. There are no accounts.
+
+Skyburst is an independent project and is not affiliated with NASA.

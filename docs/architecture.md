@@ -1,0 +1,61 @@
+# Architecture
+
+## Following one notice
+
+1. `ingest-service` reads a notice from GCN and translates it. Missions disagree about details: identifiers can be text,
+   numbers or lists, times may lack a zone, and uncertainty can be a radius, an ellipse or a rectangle. That variety ends
+   here.
+2. It publishes the result to `skyburst.notices` and commits its position at NASA only after the broker confirmed.
+3. `event-service` stores the notice, recalculates the event and creates notifications in one database transaction.
+4. After the commit it raises the cache version and announces the event's id through Redis.
+5. Every instance passes the announcement to its browsers, which fetch what they need.
+
+## Decisions
+
+**Repeated messages are expected.** Both services can process a message again after a crash. A unique constraint on event
+and payload hash turns the second time into a no-op. This is simpler than Kafka transactions, which would not cover
+PostgreSQL anyway.
+
+**Events are recalculated from all their notices.** Notices are partial and can arrive late or out of order. Merging each
+one into the previous state would make the result depend on arrival order. An event rarely has more than twenty notices, so
+recalculating is cheap.
+
+**One event, one partition.** The mission and its identifier form the message key, so notices of an event are processed in
+order while different events run in parallel. A row lock covers the moment when partitions move between instances.
+
+**Failures are sorted by whether waiting helps.** When a database or broker is unavailable, processing retries until it is
+back. A message that can never be processed goes to a separate topic, so it neither blocks the others nor disappears.
+
+**Redis holds nothing that matters.** Without it, lists come straight from PostgreSQL and browsers refresh once a minute.
+Notifications and their cooldown are in PostgreSQL, because they must be saved together with the notice.
+
+**Browsers are told that something changed, not what.** Announcements stay tiny, and a missed one is repaired by the next
+refresh. Server-sent events are enough, because browsers never send anything back on that channel.
+
+**The replay uses the real path.** Scenarios are published to local topics with the names used by GCN and are read by the
+same consumer, so running the demo exercises everything except NASA's login.
+
+**No Kubernetes, no NoSQL.** GCN sends a few hundred notices a day. Two services and one relational database handle that with a lot of
+room.
+
+## Code structure
+
+Both services are organised by feature. Inside a feature, controllers translate HTTP, services hold the rules and
+repositories contain the SQL. `ArchitectureTest` fails the build when a controller skips the service layer, when business
+code depends on web classes, or when features depend on each other in a circle.
+
+## Security
+
+- Input is validated at the edge, SQL is always parameterised, and React escapes everything that comes from a notice.
+- The web server sets a content security policy, limits requests and streams per address and rejects large bodies. It
+  forwards `/api` only, so metrics and API documentation are not reachable through it.
+- Containers run without root rights. Compose publishes ports on `127.0.0.1` only.
+- GCN credentials come from the environment, are never logged and are used only by `ingest-service`, which has no public port.
+
+Before running this publicly, set `DATABASE_PASSWORD`, serve the site over HTTPS and make sure the web server sees the
+visitor's address if another proxy is in front of it, because the request limits depend on it.
+
+## What would change with more traffic
+
+Watches are matched in memory for each notice. With many thousands of them, the position test should move into PostgreSQL
+with a spatial index. The event tables would then also need a retention period.
