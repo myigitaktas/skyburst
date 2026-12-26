@@ -208,6 +208,17 @@ class EventServiceIntegrationTest {
     }
 
     @Test
+    void limitsTheNumberOfWatches() throws Exception {
+        for (int i = 0; i < 20; i++) {
+            addWatch("{\"name\": \"Watch " + i + "\"}");
+        }
+
+        mvc.perform(post("/api/watches").header("X-Watcher-Id", owner).contentType(APPLICATION_JSON)
+                        .content("{\"name\": \"One too many\"}"))
+                .andExpect(status().isConflict());
+    }
+
+    @Test
     void rejectsAnIncompleteRegion() throws Exception {
         mvc.perform(post("/api/watches").header("X-Watcher-Id", owner).contentType(APPLICATION_JSON)
                         .content("{\"name\": \"Half a circle\", \"ra\": 10}"))
