@@ -1,0 +1,402 @@
+[
+  {
+    "name": "Gamma-ray burst localized in stages by three spacecraft",
+    "startAfterSeconds": 3,
+    "steps": [
+      {
+        "afterSeconds": 0,
+        "topic": "gcn.notices.fermi.gbm",
+        "notice": {
+          "mission": "Fermi",
+          "instrument": "GBM",
+          "messenger": "EM",
+          "record_number": 1,
+          "alert_datetime": "${T+0}",
+          "alert_tense": "current",
+          "alert_type": "initial",
+          "trigger_time": "${T-4.2}",
+          "id": [
+            "SIM-bn${run}"
+          ],
+          "far": 2.1e-05
+        }
+      },
+      {
+        "afterSeconds": 6,
+        "topic": "gcn.notices.fermi.gbm",
+        "notice": {
+          "mission": "Fermi",
+          "instrument": "GBM",
+          "messenger": "EM",
+          "record_number": 2,
+          "alert_datetime": "${T+6}",
+          "alert_tense": "current",
+          "alert_type": "update",
+          "trigger_time": "${T-4.2}",
+          "id": [
+            "SIM-bn${run}"
+          ],
+          "ra": 112.4,
+          "dec": -21.8,
+          "ra_dec_error": 12.6,
+          "containment_probability": 0.68,
+          "classification": {
+            "GRB": 0.86,
+            "TGF": 0.04,
+            "SGR": 0.1
+          }
+        }
+      },
+      {
+        "afterSeconds": 15,
+        "topic": "gcn.notices.fermi.gbm",
+        "notice": {
+          "mission": "Fermi",
+          "instrument": "GBM",
+          "messenger": "EM",
+          "record_number": 3,
+          "alert_datetime": "${T+15}",
+          "alert_tense": "current",
+          "alert_type": "update",
+          "trigger_time": "${T-4.2}",
+          "id": [
+            "SIM-bn${run}"
+          ],
+          "ra": 109.7,
+          "dec": -19.1,
+          "ra_dec_error": 4.3,
+          "containment_probability": 0.68,
+          "classification": {
+            "GRB": 0.97,
+            "SGR": 0.03
+          },
+          "event_name": "GRB SIM-${run}"
+        }
+      },
+      {
+        "afterSeconds": 24,
+        "topic": "gcn.notices.swift.bat.guano",
+        "notice": {
+          "mission": "Swift",
+          "instrument": "BAT-GUANO",
+          "messenger": "EM",
+          "record_number": 1,
+          "alert_datetime": "${T+24}",
+          "alert_tense": "current",
+          "alert_type": "initial",
+          "trigger_time": "${T-4.0}",
+          "id": [
+            "SIM-${run}1"
+          ],
+          "follow_up_event": "Fermi SIM-bn${run}",
+          "follow_up_type": "GRB",
+          "rate_snr": 14.2,
+          "far": 1e-05,
+          "classification": {
+            "GRB": 1
+          }
+        }
+      },
+      {
+        "afterSeconds": 33,
+        "topic": "gcn.notices.einstein_probe.wxt.alert",
+        "notice": {
+          "instrument": "WXT",
+          "trigger_time": "${T-1.5}",
+          "id": [
+            "SIM-${run}2"
+          ],
+          "ra": 108.94,
+          "dec": -18.31,
+          "ra_dec_error": 0.06,
+          "image_snr": 9.4
+        }
+      },
+      {
+        "afterSeconds": 42,
+        "topic": "gcn.notices.swift.bat.guano",
+        "notice": {
+          "mission": "Swift",
+          "instrument": "BAT-GUANO",
+          "messenger": "EM",
+          "record_number": 2,
+          "alert_datetime": "${T+42}",
+          "alert_tense": "current",
+          "alert_type": "update",
+          "trigger_time": "${T-4.0}",
+          "id": [
+            "SIM-${run}1"
+          ],
+          "follow_up_event": "Fermi SIM-bn${run}",
+          "follow_up_type": "GRB",
+          "ra": 108.91,
+          "dec": -18.36,
+          "ra_dec_error": 0.12,
+          "containment_probability": 0.9,
+          "image_snr": 11.8,
+          "classification": {
+            "GRB": 1
+          }
+        }
+      }
+    ]
+  },
+  {
+    "name": "High-energy neutrino track",
+    "startAfterSeconds": 18,
+    "steps": [
+      {
+        "afterSeconds": 0,
+        "topic": "gcn.notices.icecube.gold_bronze_track_alerts",
+        "notice": {
+          "mission": "IceCube",
+          "instrument": "IC86",
+          "messenger": "Neutrino",
+          "record_number": 1,
+          "alert_datetime": "${T+0}",
+          "alert_tense": "current",
+          "alert_type": "initial",
+          "trigger_time": "${T-31}",
+          "id": [
+            "SIM-${run}"
+          ],
+          "pipeline": "Bronze Track Alert",
+          "event_name": [
+            "IceCube-SIM-${run}"
+          ],
+          "ra": 247.62,
+          "dec": 11.47,
+          "ra_dec_error": 1.1,
+          "containment_probability": 0.9,
+          "nu_energy": 151.3,
+          "p_astro": 0.38,
+          "far": 4.4e-08
+        }
+      },
+      {
+        "afterSeconds": 20,
+        "topic": "gcn.notices.icecube.gold_bronze_track_alerts",
+        "notice": {
+          "mission": "IceCube",
+          "instrument": "IC86",
+          "messenger": "Neutrino",
+          "record_number": 2,
+          "alert_datetime": "${T+20}",
+          "alert_tense": "current",
+          "alert_type": "update",
+          "trigger_time": "${T-31}",
+          "id": [
+            "SIM-${run}"
+          ],
+          "pipeline": "Bronze Track Alert",
+          "event_name": [
+            "IceCube-SIM-${run}"
+          ],
+          "ra": 247.18,
+          "dec": 11.92,
+          "ra_dec_error": 0.6,
+          "containment_probability": 0.9,
+          "nu_energy": 151.3,
+          "p_astro": 0.38,
+          "far": 4.4e-08
+        }
+      }
+    ]
+  },
+  {
+    "name": "X-ray transient that is withdrawn after review",
+    "startAfterSeconds": 28,
+    "steps": [
+      {
+        "afterSeconds": 0,
+        "topic": "gcn.notices.maxi.gsc.unknown",
+        "notice": {
+          "mission": "MAXI",
+          "instrument": "GSC",
+          "messenger": "EM",
+          "record_number": 1,
+          "alert_datetime": "${T+0}",
+          "alert_tense": "current",
+          "alert_type": "initial",
+          "trigger_time": "${T-48}",
+          "id": "SIM-${run}",
+          "ra": 18.25,
+          "dec": 42.7,
+          "ra_dec_error": [
+            0.31,
+            0.24,
+            72
+          ],
+          "containment_probability": 0.9,
+          "flux": 2.3e-09,
+          "detection_timescale": 30
+        }
+      },
+      {
+        "afterSeconds": 35,
+        "topic": "gcn.notices.maxi.gsc.unknown",
+        "notice": {
+          "mission": "MAXI",
+          "instrument": "GSC",
+          "messenger": "EM",
+          "record_number": 2,
+          "alert_datetime": "${T+35}",
+          "alert_tense": "current",
+          "alert_type": "retraction",
+          "trigger_time": "${T-48}",
+          "id": "SIM-${run}"
+        }
+      }
+    ]
+  },
+  {
+    "name": "Fast radio burst",
+    "startAfterSeconds": 38,
+    "steps": [
+      {
+        "afterSeconds": 0,
+        "topic": "gcn.notices.chime.frb",
+        "notice": {
+          "alert_type": "initial",
+          "trigger_time": "${T-9.4}",
+          "id": "SIM-${run}",
+          "snr": 16.1,
+          "ra": 310.52,
+          "dec": 58.33,
+          "ra_dec_error": [
+            0.42,
+            0.51,
+            0
+          ],
+          "dm": 412.7,
+          "importance": 0.97
+        }
+      }
+    ]
+  },
+  {
+    "name": "Neutron star merger seen in gravitational waves",
+    "startAfterSeconds": 52,
+    "steps": [
+      {
+        "afterSeconds": 0,
+        "topic": "igwn.gwalert",
+        "notice": {
+          "alert_type": "PRELIMINARY",
+          "time_created": "${T+0}",
+          "superevent_id": "S-SIM-${run}",
+          "event": {
+            "significant": true,
+            "time": "${T-26}",
+            "far": 3.2e-10,
+            "instruments": [
+              "H1",
+              "L1",
+              "K1"
+            ],
+            "group": "CBC",
+            "classification": {
+              "BNS": 0.81,
+              "NSBH": 0.12,
+              "BBH": 0,
+              "Terrestrial": 0.07
+            }
+          }
+        }
+      },
+      {
+        "afterSeconds": 18,
+        "topic": "igwn.gwalert",
+        "notice": {
+          "alert_type": "INITIAL",
+          "time_created": "${T+18}",
+          "superevent_id": "S-SIM-${run}",
+          "event": {
+            "significant": true,
+            "time": "${T-26}",
+            "far": 9.1e-11,
+            "instruments": [
+              "H1",
+              "L1",
+              "K1"
+            ],
+            "group": "CBC",
+            "classification": {
+              "BNS": 0.96,
+              "NSBH": 0.02,
+              "BBH": 0,
+              "Terrestrial": 0.02
+            }
+          }
+        }
+      }
+    ]
+  },
+  {
+    "name": "Supernova neutrinos from the galactic plane",
+    "startAfterSeconds": 66,
+    "steps": [
+      {
+        "afterSeconds": 0,
+        "topic": "gcn.notices.superk.sn_alert",
+        "notice": {
+          "mission": "Super-Kamiokande",
+          "messenger": "Neutrino",
+          "record_number": 1,
+          "alert_datetime": "${T+0}",
+          "alert_tense": "current",
+          "alert_type": "initial",
+          "trigger_time": "${T-20}",
+          "id": "SIM-SN.${run}",
+          "pipeline": "snwatch",
+          "n_events": 5210,
+          "n_ibd_events": 4630,
+          "detection_interval": 10,
+          "ra": 266.4,
+          "dec": -29.1,
+          "ra_dec_error": 4.8,
+          "containment_probability": 0.68,
+          "luminosity_distance": 0.0081
+        }
+      },
+      {
+        "afterSeconds": 14,
+        "topic": "gcn.notices.snews2.coincidence",
+        "notice": {
+          "mission": "SNEWS",
+          "messenger": "Neutrino",
+          "record_number": 1,
+          "alert_datetime": "${T+14}",
+          "alert_tense": "current",
+          "alert_type": "initial",
+          "trigger_time": "${T-20}",
+          "id": "SIM-SNEWS-${run}",
+          "far": 1e-09,
+          "detector_status": {
+            "Super-K": "triggered",
+            "IceCube": "triggered",
+            "KamLAND": "triggered"
+          }
+        }
+      }
+    ]
+  },
+  {
+    "name": "Unreadable notice, kept in the rejected topic",
+    "startAfterSeconds": 72,
+    "steps": [
+      {
+        "afterSeconds": 0,
+        "topic": "gcn.notices.maxi.gsc.unknown",
+        "notice": {
+          "mission": "MAXI",
+          "alert_type": "initial",
+          "trigger_time": "${T-5}",
+          "ra": 12.0,
+          "dec": 95.0,
+          "id": "SIM-${run}-broken"
+        }
+      }
+    ]
+  }
+]

@@ -1,0 +1,51 @@
+spring:
+  application:
+    name: ingest-service
+  kafka:
+    bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:localhost:9092}
+    producer:
+      key-serializer: org.apache.kafka.common.serialization.StringSerializer
+      value-serializer: org.apache.kafka.common.serialization.StringSerializer
+      acks: all
+      properties:
+        enable.idempotence: true
+
+server:
+  port: ${PORT:8081}
+  shutdown: graceful
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,prometheus
+  endpoint:
+    health:
+      probes:
+        enabled: true
+
+skyburst:
+  source:
+    mode: ${SKYBURST_SOURCE_MODE:replay}
+    group-id: ${SKYBURST_SOURCE_GROUP_ID:skyburst-ingest}
+    topics:
+      - gcn.notices.chime.frb
+      - gcn.notices.dsa110.frb
+      - gcn.notices.einstein_probe.wxt.alert
+      - gcn.notices.fermi.gbm
+      - gcn.notices.icecube.gold_bronze_track_alerts
+      - gcn.notices.icecube.lvk_nu_track_search
+      - gcn.notices.maxi.gsc.known
+      - gcn.notices.maxi.gsc.unknown
+      - gcn.notices.snews2.coincidence
+      - gcn.notices.superk.sn_alert
+      - gcn.notices.swift.bat.guano
+      - igwn.gwalert
+    gcn:
+      bootstrap-servers: kafka.gcn.nasa.gov:9092
+      token-url: https://auth.gcn.nasa.gov/oauth2/token
+      client-id: ${GCN_CLIENT_ID:}
+      client-secret: ${GCN_CLIENT_SECRET:}
+  replay:
+    enabled: ${SKYBURST_REPLAY_ENABLED:true}
+    pause: ${SKYBURST_REPLAY_PAUSE:5m}
