@@ -151,6 +151,8 @@ export const fetchRawNotice = (eventId: string, revisionId: string): Promise<Rec
 export interface Source {
   mode: 'REPLAY' | 'GCN' | 'SNAPSHOT'
   lastContact: string | null
+  /** Time of the oldest event. Only a snapshot has it. */
+  firstEvent?: string
 }
 
 export const fetchSource = (): Promise<Source> => getJson('/api/source')

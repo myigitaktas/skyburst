@@ -14,7 +14,7 @@ export async function answer(snapshot: Snapshot, path: string): Promise<Response
     case '/api/events':
       return Response.json(eventPage(snapshot, searchParams))
     case '/api/source':
-      return Response.json({ mode: 'SNAPSHOT', lastContact: snapshot.savedAt })
+      return Response.json({ mode: 'SNAPSHOT', lastContact: snapshot.savedAt, firstEvent: snapshot.events.at(-1)?.event.triggerTime })
     case '/api/news':
       return Response.json(await currentNews(snapshot.news))
     case '/api/watches':

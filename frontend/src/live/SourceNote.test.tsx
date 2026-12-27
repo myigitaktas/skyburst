@@ -17,6 +17,12 @@ it('admits that the connection is broken', () => {
   expect(screen.getByText(/No contact with NASA since 3 h ago/)).toBeTruthy()
 })
 
+it('says which days a snapshot covers and that it stays the same', () => {
+  const source = { mode: 'SNAPSHOT', lastContact: '2026-02-20T10:00:00Z', firstEvent: '2026-01-20T10:00:00Z' } as const
+  render(<SourceNote source={source} now={NOW} />)
+  expect(screen.getByText(/fixed copy of real alerts from 20 January 2026 to 20 February 2026/)).toBeTruthy()
+})
+
 it('does not claim a connection before the first contact', () => {
   show(null)
   expect(screen.getByText(/Waiting for contact/)).toBeTruthy()

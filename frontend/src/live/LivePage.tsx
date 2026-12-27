@@ -75,7 +75,7 @@ export function LivePage() {
             {page.error && <p className="error">{page.error}</p>}
             {older.error && <p className="error">{older.error}</p>}
             {page.data && events.length === 0 && <p className="muted">No events yet.</p>}
-            <EventList events={events} now={now} selectedId={selectedId} onSelect={setSelectedId} />
+            <EventList events={events} now={DEMO ? null : now} selectedId={selectedId} onSelect={setSelectedId} />
             {next && (
               <button type="button" className="link" onClick={() => older.load(next)}>
                 Show older events

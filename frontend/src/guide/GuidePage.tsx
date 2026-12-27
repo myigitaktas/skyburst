@@ -169,7 +169,7 @@ function TheList() {
           event has a name, you see the number that the observatory gave it.
         </Item>
         <Item title="Time" picture={entry(real, 'event-time')}>
-          How long ago the signal reached the detector.
+          When the signal reached the detector.
         </Item>
         <Item title="Observatory" picture={entry({ ...merger, simulated: false }, 'event-source')}>
           Who saw it and what was detected. “No position” means that the event is missing on the map. This is always so

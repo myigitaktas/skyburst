@@ -9,11 +9,11 @@ export function SourceNote({ source, now }: { source: Source; now: number }) {
   if (source.mode === 'REPLAY') {
     return <span>These events are invented for demonstration. They are not real observations.</span>
   }
-  if (source.mode === 'SNAPSHOT' && source.lastContact) {
+  if (source.mode === 'SNAPSHOT' && source.firstEvent && source.lastContact) {
     return (
       <span>
-        Real alerts from observatories, passed on by NASA and saved on {day(source.lastContact)}. This demo does not
-        update. The{' '}
+        A fixed copy of real alerts from {day(source.firstEvent)} to {day(source.lastContact)}, passed on by NASA. No new
+        events appear in this demo. The{' '}
         <a href={REPOSITORY} target="_blank" rel="noreferrer">
           full version
         </a>{' '}
