@@ -59,6 +59,8 @@ services:
       SKYBURST_SOURCE_GROUP_ID: ${SKYBURST_SOURCE_GROUP_ID:-skyburst-ingest}
       GCN_CLIENT_ID: ${GCN_CLIENT_ID:-}
       GCN_CLIENT_SECRET: ${GCN_CLIENT_SECRET:-}
+    # It cannot start while NASA is unreachable. Limited, because GCN blocks clients that sign in too often.
+    restart: on-failure:5
     depends_on:
       kafka: { condition: service_healthy }
       event-service: { condition: service_healthy }
@@ -69,6 +71,7 @@ services:
       args: { SERVICE: event-service }
     environment:
       KAFKA_BOOTSTRAP_SERVERS: kafka:19092
+      SKYBURST_SOURCE_MODE: ${SKYBURST_SOURCE_MODE:-replay}
       DATABASE_URL: jdbc:postgresql://postgres:5432/skyburst
       DATABASE_PASSWORD: ${DATABASE_PASSWORD:-skyburst}
       REDIS_HOST: redis

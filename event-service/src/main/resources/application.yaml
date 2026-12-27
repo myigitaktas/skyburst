@@ -56,6 +56,7 @@ management:
         skyburst.notice.processing: true
 
 skyburst:
+  source-mode: ${SKYBURST_SOURCE_MODE:replay}
   notifications:
     cooldown: 5m
   related:

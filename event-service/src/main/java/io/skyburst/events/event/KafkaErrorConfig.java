@@ -1,6 +1,7 @@
 package io.skyburst.events.event;
 
 import io.skyburst.contract.Topics;
+import java.time.DateTimeException;
 import org.apache.kafka.clients.admin.NewTopic;
 import org.apache.kafka.common.TopicPartition;
 import org.slf4j.Logger;
@@ -33,7 +34,8 @@ class KafkaErrorConfig {
         var backOff = new ExponentialBackOff(500, 2);
         backOff.setMaxInterval(30_000);
         var handler = new DefaultErrorHandler(recoverer, backOff);
-        handler.addNotRetryableExceptions(JacksonException.class, DataIntegrityViolationException.class);
+        handler.addNotRetryableExceptions(
+                JacksonException.class, DateTimeException.class, DataIntegrityViolationException.class);
         handler.setRetryListeners((message, exception, attempt) -> log.warn(
                 "Attempt {} to store {}-{}@{} failed",
                 attempt, message.topic(), message.partition(), message.offset(), exception));
@@ -43,6 +45,11 @@ class KafkaErrorConfig {
     @Bean
     NewTopic noticesTopic() {
         return TopicBuilder.name(Topics.NOTICES).partitions(NOTICE_PARTITIONS).replicas(1).build();
+    }
+
+    @Bean
+    NewTopic contactTopic() {
+        return TopicBuilder.name(Topics.CONTACT).partitions(1).replicas(1).build();
     }
 
     @Bean

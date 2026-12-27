@@ -15,6 +15,7 @@ public final class Notices {
     private String name;
     private AlertType type = AlertType.INITIAL;
     private boolean test;
+    private boolean simulated;
     private Integer recordNumber;
     private Instant triggerTime = TRIGGER;
     private int secondsAfterTrigger = 10;
@@ -50,6 +51,11 @@ public final class Notices {
         return this;
     }
 
+    public Notices simulated() {
+        simulated = true;
+        return this;
+    }
+
     public Notices record(int number) {
         recordNumber = number;
         return this;
@@ -76,7 +82,7 @@ public final class Notices {
         String content = String.join("|", type.name(), String.valueOf(recordNumber),
                 String.valueOf(secondsAfterTrigger), String.valueOf(ra), String.valueOf(dec));
         return new NormalizedNotice(
-                mission, null, externalId, name, Messenger.ELECTROMAGNETIC, type, test, false, recordNumber,
+                mission, null, externalId, name, Messenger.ELECTROMAGNETIC, type, test, simulated, recordNumber,
                 triggerTime, triggerTime.plusSeconds(secondsAfterTrigger),
                 triggerTime.plusSeconds(secondsAfterTrigger + 1), ra, dec, errorRadius,
                 ra == null ? null : 0.9, null, null, "gcn.notices.test", "hash:" + content,

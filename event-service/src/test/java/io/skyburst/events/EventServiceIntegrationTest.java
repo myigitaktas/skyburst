@@ -43,7 +43,10 @@ import org.testcontainers.postgresql.PostgreSQLContainer;
 import tools.jackson.databind.json.JsonMapper;
 
 @Testcontainers(parallel = true)
-@SpringBootTest(properties = "skyburst.news.feeds=") // no visits to real websites
+@SpringBootTest(properties = {
+    "skyburst.source-mode=gcn",
+    "skyburst.news.feeds=" // no visits to real websites
+})
 @AutoConfigureMockMvc
 class EventServiceIntegrationTest {
 
@@ -155,6 +158,29 @@ class EventServiceIntegrationTest {
 
         mvc.perform(get("/api/events")).andExpect(jsonPath("$.events").isEmpty());
         mvc.perform(get("/api/events?includeTests=true")).andExpect(jsonPath("$.events.length()").value(1));
+    }
+
+    @Test
+    void neverMixesSimulatedEventsWithRealOnes() throws Exception {
+        addWatch("{\"name\": \"Everything\"}");
+        recorder.record(notice("real").build());
+        recorder.record(notice("invented").simulated().build());
+
+        mvc.perform(get("/api/events"))
+                .andExpect(jsonPath("$.events.length()").value(1))
+                .andExpect(jsonPath("$.events[0].externalId").value("real"));
+        mvc.perform(get("/api/notifications").header("X-Watcher-Id", owner))
+                .andExpect(jsonPath("$.length()").value(1));
+    }
+
+    @Test
+    void tellsWhenTheSourceWasLastHeardOf() throws Exception {
+        kafka.send(Topics.CONTACT, "2026-03-01T10:00:00Z").get();
+
+        await().atMost(Duration.ofSeconds(20)).untilAsserted(() ->
+                mvc.perform(get("/api/source"))
+                        .andExpect(jsonPath("$.mode").value("GCN"))
+                        .andExpect(jsonPath("$.lastContact").value("2026-03-01T10:00:00Z")));
     }
 
     @Test

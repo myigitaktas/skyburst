@@ -4,6 +4,7 @@ import static io.skyburst.events.SqlTime.fromSql;
 
 import io.skyburst.contract.AlertType;
 import io.skyburst.contract.Messenger;
+import io.skyburst.events.SkyburstProperties;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.time.Duration;
@@ -17,9 +18,11 @@ import org.springframework.stereotype.Repository;
 class WatchRepository {
 
     private final JdbcClient jdbc;
+    private final boolean simulated;
 
-    WatchRepository(JdbcClient jdbc) {
+    WatchRepository(JdbcClient jdbc, SkyburstProperties properties) {
         this.jdbc = jdbc;
+        this.simulated = properties.showsSimulatedEvents();
     }
 
     List<Watch> findAll() {
@@ -95,11 +98,12 @@ class WatchRepository {
                 JOIN watch w ON w.id = n.watch_id
                 JOIN sky_event e ON e.id = n.event_id
                 JOIN event_revision r ON r.id = n.revision_id
-                WHERE w.owner = :owner
+                WHERE w.owner = :owner AND e.simulated = :simulated
                 ORDER BY n.id DESC
                 LIMIT :limit
                 """)
                 .param("owner", owner)
+                .param("simulated", simulated)
                 .param("limit", limit)
                 .query((row, n) -> new Notification(
                         row.getLong("id"),

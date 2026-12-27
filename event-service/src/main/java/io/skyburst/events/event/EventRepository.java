@@ -5,6 +5,7 @@ import static io.skyburst.events.SqlTime.toSql;
 
 import io.skyburst.contract.Messenger;
 import io.skyburst.contract.NormalizedNotice;
+import io.skyburst.events.SkyburstProperties;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.time.Duration;
@@ -22,10 +23,12 @@ class EventRepository {
 
     private final JdbcClient jdbc;
     private final JsonMapper json;
+    private final boolean simulated;
 
-    EventRepository(JdbcClient jdbc, JsonMapper json) {
+    EventRepository(JdbcClient jdbc, JsonMapper json, SkyburstProperties properties) {
         this.jdbc = jdbc;
         this.json = json;
+        this.simulated = properties.showsSimulatedEvents();
     }
 
     /**
@@ -132,7 +135,8 @@ class EventRepository {
     }
 
     List<SkyEvent> findNewest(EventQuery query) {
-        var sql = new StringBuilder("SELECT * FROM sky_event WHERE (:includeTests OR NOT test)");
+        var sql = new StringBuilder("""
+                SELECT * FROM sky_event WHERE simulated = :simulated AND (:includeTests OR NOT test)""");
         if (query.messenger() != null) {
             sql.append(" AND messenger = :messenger");
         }
@@ -145,6 +149,7 @@ class EventRepository {
         sql.append(" ORDER BY trigger_time DESC, id DESC LIMIT :limit");
 
         var statement = jdbc.sql(sql.toString())
+                .param("simulated", simulated)
                 .param("includeTests", query.includeTests())
                 .param("limit", query.limit());
         if (query.messenger() != null) {
