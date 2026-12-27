@@ -52,6 +52,13 @@ class FeedParserTest {
     }
 
     @Test
+    void marksTextsThatThePublisherHasCut() {
+        String article = ARTICLE.replace("was found.</p><script>x</script>", "was [&#8230;]</p>");
+
+        assertThat(parse(article, null).getFirst().summary()).isEqualTo("A star was…");
+    }
+
+    @Test
     void rejectsDocumentTypes() {
         byte[] feed = "<!DOCTYPE rss [<!ENTITY x SYSTEM \"file:///etc/passwd\">]><rss>&x;</rss>"
                 .getBytes(StandardCharsets.UTF_8);

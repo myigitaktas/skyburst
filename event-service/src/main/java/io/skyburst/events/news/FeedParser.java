@@ -73,7 +73,10 @@ final class FeedParser {
     }
 
     private static String plain(String html, int maxLength) {
-        String text = HtmlUtils.htmlUnescape(html.replaceAll("<[^>]*>", " ")).replaceAll("[\\s\\u00a0]+", " ").strip();
+        String text = HtmlUtils.htmlUnescape(html.replaceAll("<[^>]*>", " "))
+                .replaceAll("[\\s\\u00a0]+", " ")
+                .strip()
+                .replaceFirst(" ?\\[…]$", "…"); // how WordPress marks a text that it has cut
         if (text.length() <= maxLength) {
             return text;
         }
