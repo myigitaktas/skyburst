@@ -49,6 +49,8 @@ code depends on web classes, or when features depend on each other in a circle.
 - Input is validated at the edge, SQL is always parameterised, and React escapes everything that comes from a notice.
 - The web server sets a content security policy, limits requests and streams per address and rejects large bodies. It
   forwards `/api` only, so metrics and API documentation are not reachable through it.
+- News feeds are untrusted input: document types are refused, markup is removed, only https links are kept, and time and
+  size are limited. Visitors' browsers never contact the feeds themselves.
 - Containers run without root rights. Compose publishes ports on `127.0.0.1` only.
 - GCN credentials come from the environment, are never logged and are used only by `ingest-service`, which has no public port.
 

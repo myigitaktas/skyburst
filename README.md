@@ -12,7 +12,10 @@ You can
 - follow how an event was refined or withdrawn, down to the original notices,
 - find events of other observatories that agree in time and position,
 - watch a region of the sky and get notified when something happens there,
-- learn to read the map in a guide with examples, and read about each kind of event in an encyclopedia with sources.
+- learn to read the map in a guide that points at each of its parts,
+- replay famous discoveries step by step, with the published times and positions,
+- read about each kind of event in an encyclopedia with sources,
+- follow recent discoveries in the news of NASA and ESO.
 
 ## Run it
 
@@ -41,6 +44,7 @@ flowchart LR
   ingest -->|unreadable| rejected[(rejected topic)]
   events --> pg[(PostgreSQL)]
   events <--> redis[(Redis)]
+  feeds[NASA and ESO<br>news feeds] --> events
   events -->|REST, server-sent events| web[React sky map]
 ```
 
@@ -70,11 +74,13 @@ cd frontend && npm ci && npm run dev                                 # in a thir
 `mvn verify` runs the backend tests against real PostgreSQL, Kafka and Redis containers. `npm test` and `npm run lint`
 check the frontend. API documentation is at <http://localhost:8080/swagger-ui.html>.
 
-## Pictures
+## Pictures and news
 
 The pictures in the encyclopedia come from the [NASA Image and Video Library](https://images.nasa.gov) and are used
 under NASA's [media guidelines](https://www.nasa.gov/nasa-brand-center/images-and-media/). They were cropped and scaled
-down. Each one is credited on its page. NASA does not endorse this project.
+down. Each one is credited on its page. 
+Headlines and summaries come from the public feeds of NASA and [ESO](https://www.eso.org). The texts of ESO are licensed
+under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Neither organisation endorses this project.
 
 ## Limits
 
