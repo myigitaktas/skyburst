@@ -60,3 +60,12 @@ skyburst:
     cooldown: 5m
   related:
     window: 500s
+  news:
+    interval: 1h
+    # Both allow their texts to be reused with credit.
+    feeds:
+      - source: NASA
+        url: https://www.nasa.gov/category/universe/feed/
+        category: Astrophysics # the feed also covers the solar system
+      - source: ESO
+        url: https://www.eso.org/public/news/feed/

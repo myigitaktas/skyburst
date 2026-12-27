@@ -43,7 +43,7 @@ import org.testcontainers.postgresql.PostgreSQLContainer;
 import tools.jackson.databind.json.JsonMapper;
 
 @Testcontainers(parallel = true)
-@SpringBootTest
+@SpringBootTest(properties = "skyburst.news.feeds=") // no visits to real websites
 @AutoConfigureMockMvc
 class EventServiceIntegrationTest {
 
@@ -79,7 +79,7 @@ class EventServiceIntegrationTest {
 
     @BeforeEach
     void clearDatabase() {
-        jdbc.sql("TRUNCATE sky_event, event_revision, watch, notification").update();
+        jdbc.sql("TRUNCATE sky_event, event_revision, watch, notification, news_item").update();
     }
 
     @Test
@@ -236,6 +236,19 @@ class EventServiceIntegrationTest {
                 assertThat(stream.getResponse().getContentAsString())
                         .contains("event:event-changed")
                         .contains("data: " + id));
+    }
+
+    @Test
+    void listsTheNews() throws Exception {
+        jdbc.sql("""
+                INSERT INTO news_item VALUES
+                    ('https://example.org/1', 'NASA', 'Title', 'Summary', '2026-12-18T11:00:00Z')
+                """).update();
+
+        mvc.perform(get("/api/news"))
+                .andExpect(jsonPath("$[0].title").value("Title"))
+                .andExpect(jsonPath("$[0].link").value("https://example.org/1"))
+                .andExpect(jsonPath("$[0].publishedAt").value("2026-12-18T11:00:00Z"));
     }
 
     private void send(NormalizedNotice notice) throws Exception {
