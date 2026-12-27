@@ -599,37 +599,175 @@ select {
   font-size: 15px;
 }
 
-.callout circle {
-  fill: var(--text);
+/* Pink is used for nothing else, so it always means "look here". */
+.guide {
+  --pointer: #ff6ec7;
 }
 
-.callout text {
-  fill: #070b17;
-  font-size: 15px;
-  font-weight: 700;
-}
-
-.callouts {
-  display: grid;
-  gap: 8px;
-  list-style: decimal;
-  padding-left: 24px;
-}
-
-.explained {
-  grid-template-columns: 1fr;
-}
-
-.explained > div {
-  display: grid;
-  grid-template-columns: 130px minmax(0, 1fr);
-  gap: 16px;
-}
-
-.explained dt {
-  color: var(--text);
-  font-size: 15px;
+.guide .pink {
+  color: var(--pointer);
   font-weight: 600;
+}
+
+.items {
+  display: grid;
+  gap: 22px;
+}
+
+.items > li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 20px;
+  align-items: center;
+}
+
+.items h4 {
+  margin: 0 0 4px;
+  font-size: 17px;
+}
+
+.map-picture {
+  border-radius: 10px;
+  background: #070b17;
+  overflow: hidden;
+}
+
+.map-picture .pointer path {
+  fill: none;
+  stroke: var(--pointer);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.map-picture .pointer text {
+  fill: var(--pointer);
+  font-weight: 600;
+  stroke: #070b17;
+  stroke-width: 0.25em;
+  paint-order: stroke;
+}
+
+.sky-line {
+  fill: none;
+  stroke: var(--pointer);
+  stroke-width: 5;
+}
+
+.highlight-milky-way .milky-way {
+  stroke: var(--pointer);
+}
+
+.highlight-region .region {
+  stroke: var(--pointer);
+  stroke-width: 3;
+  stroke-opacity: 1;
+}
+
+.highlight-watch-region .watch-region {
+  stroke: var(--pointer);
+  stroke-width: 3;
+}
+
+.mark-messenger-icon .messenger-icon,
+.mark-event-name .event-name,
+.mark-event-time .event-time,
+.mark-event-source .event-source,
+.mark-badges .badge,
+.mark-history .history,
+.mark-related .related,
+.mark-watch-panel .watches,
+.mark-watch-panel form,
+.mark-watch-panel .notifications,
+.marked {
+  outline: 2px solid var(--pointer);
+  outline-offset: 2px;
+  border-radius: 3px;
+}
+
+.mark-event-name .event-name,
+.mark-event-source .event-source {
+  width: max-content;
+  max-width: 100%;
+}
+
+.marked,
+.mark-watch-panel .watches,
+.mark-watch-panel form,
+.mark-watch-panel .notifications {
+  position: relative;
+  outline-offset: 6px;
+}
+
+.marked {
+  width: max-content;
+}
+
+/* The numbers follow the order on the panel: watches, form, notifications. */
+.mark-watch-panel {
+  counter-reset: part;
+}
+
+.mark-watch-panel .watches::before,
+.mark-watch-panel form::before,
+.mark-watch-panel .notifications::before {
+  counter-increment: part;
+  content: counter(part);
+  position: absolute;
+  top: -15px;
+  right: -14px;
+  width: 20px;
+  border-radius: 10px;
+  background: var(--pointer);
+  color: #070b17;
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 20px;
+  text-align: center;
+}
+
+.mark-watch-panel .panel {
+  gap: 20px;
+}
+
+.items p + h4 {
+  margin-top: 14px;
+}
+
+/* A whole panel inside another one needs no second frame. */
+.picture .panel {
+  padding: 0;
+}
+
+.picture .event-list button {
+  border: 0;
+}
+
+.picture .history li {
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 0 12px;
+}
+
+.picture .history a {
+  grid-column: 2;
+}
+
+.picture .history span {
+  grid-column: 1 / -1;
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.number {
+  display: inline-block;
+  min-width: 18px;
+  margin-right: 6px;
+  border-radius: 9px;
+  background: var(--pointer);
+  color: #070b17;
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 18px;
+  text-align: center;
 }
 
 /* Drawings */
@@ -753,11 +891,6 @@ select {
     font-size: 14px;
   }
 
-  .explained > div {
-    grid-template-columns: 1fr;
-    gap: 2px;
-  }
-
   .history li {
     grid-template-columns: minmax(0, 1fr) auto;
     gap: 0 12px;
@@ -785,12 +918,11 @@ select {
     padding-inline: 8px;
     font-size: 14px;
   }
+}
 
-  .callout circle {
-    r: 20px;
-  }
-
-  .callout text {
-    font-size: 25px;
+@media (max-width: 640px) {
+  .items > li {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 10px;
   }
 }

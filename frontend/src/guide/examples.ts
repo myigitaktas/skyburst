@@ -1,4 +1,4 @@
-import type { AlertType, SkyEvent, Watch } from '../api'
+import type { AlertType, Notification, RelatedEvent, Revision, SkyEvent, Watch } from '../api'
 
 /** Invented events for the guide. They never leave this page. */
 
@@ -25,7 +25,7 @@ const base: SkyEvent = {
   revisionCount: 1,
 }
 
-const burst: SkyEvent = {
+export const burst: SkyEvent = {
   ...base,
   id: 'example-burst',
   mission: 'Fermi',
@@ -39,7 +39,7 @@ const burst: SkyEvent = {
   containment: 0.9,
 }
 
-const neutrino: SkyEvent = {
+export const neutrino: SkyEvent = {
   ...base,
   id: 'example-neutrino',
   mission: 'IceCube',
@@ -52,7 +52,7 @@ const neutrino: SkyEvent = {
   containment: 0.9,
 }
 
-const withdrawn: SkyEvent = {
+export const withdrawn: SkyEvent = {
   ...base,
   id: 'example-withdrawn',
   mission: 'Einstein Probe',
@@ -77,7 +77,7 @@ export const merger: SkyEvent = {
   falseAlarmRate: 3e-10,
 }
 
-const testNotice: SkyEvent = {
+export const testNotice: SkyEvent = {
   ...base,
   id: 'example-test',
   mission: 'Super-Kamiokande',
@@ -99,10 +99,28 @@ export const exampleWatch: Watch = {
   radius: 15,
 }
 
+/** Close to the burst, so that both fit into one picture. */
+export const nearbyNeutrino: SkyEvent = { ...neutrino, id: 'example-nearby', ra: 95, dec: 12, errorRadius: null }
+
+export const exampleNotification: Notification = {
+  id: 1,
+  watchId: exampleWatch.id,
+  watchName: exampleWatch.name,
+  eventId: nearbyNeutrino.id,
+  mission: nearbyNeutrino.mission,
+  eventName: nearbyNeutrino.externalId,
+  alertType: 'INITIAL',
+  createdAt: '2026-03-14T12:28:00Z',
+}
+
+export const exampleRelated: RelatedEvent[] = [{ event: merger, positionsAgree: null, separation: null }]
+
 export interface Stage {
   alertType: AlertType
   after: string
   explanation: string
+  /** What the arrow in the picture says. */
+  pointer: string
   event: SkyEvent
 }
 
@@ -113,6 +131,7 @@ export const stages: Stage[] = [
     after: '5 seconds',
     explanation:
       'The satellite noticed a flash, and nothing else is known yet. The event appears in the list, but not on the map.',
+    pointer: 'Somewhere, but where?',
     event: { ...burst, name: null, ra: null, dec: null, errorRadius: null, containment: null },
   },
   {
@@ -120,6 +139,7 @@ export const stages: Stage[] = [
     after: '30 seconds',
     explanation:
       'A computer on board worked out a rough direction. The shaded area is large, and the source is probably somewhere inside it.',
+    pointer: 'Probably in here',
     event: { ...burst, name: null, ra: 122, dec: 30, errorRadius: 20, revisionCount: 2 },
   },
   {
@@ -127,6 +147,19 @@ export const stages: Stage[] = [
     after: '10 minutes',
     explanation:
       'With more data the position moved a little and the area became much smaller. Now a telescope can search it. The burst also has its official name.',
+    pointer: 'Much smaller now',
     event: { ...burst, errorRadius: 5, revisionCount: 3 },
   },
 ]
+
+export const exampleRevisions: Revision[] = stages.map(({ alertType, event }, index) => ({
+  id: index,
+  alertType,
+  recordNumber: null,
+  alertTime: ['2026-03-14T11:57:05Z', '2026-03-14T11:57:30Z', '2026-03-14T12:07:00Z'][index] ?? event.triggerTime,
+  storedAt: event.triggerTime,
+  ra: event.ra,
+  dec: event.dec,
+  errorRadius: event.errorRadius,
+  classification: null,
+}))
