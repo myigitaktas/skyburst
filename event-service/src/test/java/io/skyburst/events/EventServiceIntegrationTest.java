@@ -247,6 +247,18 @@ class EventServiceIntegrationTest {
     }
 
     @Test
+    void limitsTheWatchesOfAllVisitorsTogether() throws Exception {
+        jdbc.sql("""
+                INSERT INTO watch (id, owner, name)
+                SELECT gen_random_uuid(), gen_random_uuid(), 'Watch' FROM generate_series(1, 5000)
+                """).update();
+
+        mvc.perform(post("/api/watches").header("X-Watcher-Id", owner).contentType(APPLICATION_JSON)
+                        .content("{\"name\": \"One too many\"}"))
+                .andExpect(status().isConflict());
+    }
+
+    @Test
     void rejectsAnIncompleteRegion() throws Exception {
         mvc.perform(post("/api/watches").header("X-Watcher-Id", owner).contentType(APPLICATION_JSON)
                         .content("{\"name\": \"Half a circle\", \"ra\": 10}"))

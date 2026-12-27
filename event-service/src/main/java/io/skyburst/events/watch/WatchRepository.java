@@ -29,6 +29,10 @@ class WatchRepository {
         return jdbc.sql("SELECT * FROM watch").query(WatchRepository::toWatch).list();
     }
 
+    long count() {
+        return jdbc.sql("SELECT count(*) FROM watch").query(Long.class).single();
+    }
+
     List<Watch> findByOwner(UUID owner) {
         return jdbc.sql("SELECT * FROM watch WHERE owner = :owner ORDER BY created_at, id")
                 .param("owner", owner)

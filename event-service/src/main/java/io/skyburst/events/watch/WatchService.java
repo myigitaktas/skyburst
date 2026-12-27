@@ -9,6 +9,9 @@ class WatchService {
 
     private static final int MAX_WATCHES_PER_OWNER = 20;
 
+    /** Anyone can invent new owners, so this keeps a stranger from filling the database and slowing every notice down. */
+    private static final int MAX_WATCHES = 5_000;
+
     private static final int NOTIFICATION_LIMIT = 50;
 
     private final WatchRepository watches;
@@ -21,10 +24,13 @@ class WatchService {
         return watches.findByOwner(owner);
     }
 
-    /** @throws TooManyWatchesException when the owner has reached the limit */
+    /** @throws TooManyWatchesException when the owner or the whole site has reached its limit */
     Watch add(UUID owner, WatchRequest request) {
         if (watches.findByOwner(owner).size() >= MAX_WATCHES_PER_OWNER) {
-            throw new TooManyWatchesException(MAX_WATCHES_PER_OWNER);
+            throw new TooManyWatchesException("At most " + MAX_WATCHES_PER_OWNER + " watches are allowed");
+        }
+        if (watches.count() >= MAX_WATCHES) {
+            throw new TooManyWatchesException("This site cannot take more watches at the moment");
         }
         var watch = new Watch(
                 UUID.randomUUID(),
