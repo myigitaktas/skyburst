@@ -54,7 +54,7 @@ code depends on web classes, or when features depend on each other in a circle.
 ## Security
 
 - Input is validated at the edge, SQL is always parameterised, and React escapes everything that comes from a notice.
-- The web server sets a content security policy, limits requests and streams per address and rejects large bodies. It
+- The web server sets a content security policy, limits requests, new watches and streams per address and rejects large bodies. It
   forwards `/api` only, so metrics and API documentation are not reachable through it.
 - Notices in XML are read with document types switched off, so they cannot make the parser open files or addresses.
 - News feeds are untrusted input: document types are refused, markup is removed, only https links are kept, and time and
@@ -62,8 +62,9 @@ code depends on web classes, or when features depend on each other in a circle.
 - Containers run without root rights. Compose publishes ports on `127.0.0.1` only.
 - GCN credentials come from the environment, are never logged and are used only by `ingest-service`, which has no public port.
 
-Before running this publicly, set `DATABASE_PASSWORD`, serve the site over HTTPS and make sure the web server sees the
-visitor's address if another proxy is in front of it, because the request limits depend on it.
+- Watches need no account, so their number is limited per visitor and for the whole site.
+
+[deployment.md](deployment.md) describes how to run Skyburst on a public server.
 
 ## What would change with more traffic
 

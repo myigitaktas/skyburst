@@ -22,4 +22,4 @@ WORKDIR /app
 COPY --from=build /app/lib lib
 COPY --from=build /app/service.jar .
 USER 10001
-ENTRYPOINT ["java", "-XX:MaxRAMPercentage=75", "-jar", "service.jar"]
+ENTRYPOINT ["java", "-XX:MaxRAMPercentage=60", "-jar", "service.jar"]

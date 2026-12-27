@@ -61,6 +61,10 @@ services:
       GCN_CLIENT_SECRET: ${GCN_CLIENT_SECRET:-}
     # It cannot start while NASA is unreachable. Limited, because GCN blocks clients that sign in too often.
     restart: on-failure:2
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://localhost:8081/actuator/health"]
+      interval: 5s
+      retries: 24
     depends_on:
       kafka: { condition: service_healthy }
       event-service: { condition: service_healthy }
