@@ -4,7 +4,7 @@
 
 1. `ingest-service` reads a notice from GCN and translates it. Missions disagree about details: identifiers can be text,
    numbers or lists, times may lack a zone, and uncertainty can be a radius, an ellipse or a rectangle. That variety ends
-   here.
+   here. Fermi and SVOM still use VOEvent, an older XML format, which is kept inside a JSON object.
 2. It publishes the result to `skyburst.notices` and commits its position at NASA only after the broker confirmed.
 3. `event-service` stores the notice, recalculates the event and creates notifications in one database transaction.
 4. After the commit it raises the cache version and announces the event's id through Redis.
@@ -35,6 +35,13 @@ refresh. Server-sent events are enough, because browsers never send anything bac
 **The replay uses the real path.** Scenarios are published to local topics with the names used by GCN and are read by the
 same consumer, so running the demo exercises everything except NASA's login.
 
+**Real and simulated events are never mixed.** An installation listens to GCN or plays the simulation. Events of the other
+kind stay in the database after switching, but are left out of every list.
+
+**Silence is explained.** Hours without a notice are normal. `ingest-service` therefore also listens to the heartbeat that
+GCN sends every second and passes on a sign of life once a minute. The page can then tell a quiet sky from a broken
+connection.
+
 **No Kubernetes, no NoSQL.** GCN sends a few hundred notices a day. Two services and one relational database handle that with a lot of
 room.
 
@@ -49,6 +56,7 @@ code depends on web classes, or when features depend on each other in a circle.
 - Input is validated at the edge, SQL is always parameterised, and React escapes everything that comes from a notice.
 - The web server sets a content security policy, limits requests and streams per address and rejects large bodies. It
   forwards `/api` only, so metrics and API documentation are not reachable through it.
+- Notices in XML are read with document types switched off, so they cannot make the parser open files or addresses.
 - News feeds are untrusted input: document types are refused, markup is removed, only https links are kept, and time and
   size are limited. Visitors' browsers never contact the feeds themselves.
 - Containers run without root rights. Compose publishes ports on `127.0.0.1` only.

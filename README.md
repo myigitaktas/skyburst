@@ -30,7 +30,8 @@ three spacecraft, a neutrino track, an X-ray transient that is withdrawn, a radi
 galactic supernova. Simulated events are invented and marked as such.
 
 For **real notices**, copy `.env.example` to `.env`, add your free GCN credentials and start again. Credentials stay on
-your machine.
+your machine. Simulated events disappear from the page as soon as real notices are switched on. Expect a few events a
+day, often with hours between them.
 
 Metrics are optional: `docker compose --profile monitoring up --build` adds Grafana at <http://localhost:3001>.
 
