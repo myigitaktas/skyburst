@@ -1,9 +1,10 @@
+import { currentNews } from './news'
 import type { Snapshot } from './snapshot'
 
 const PAGE_SIZE = 50
 
 /** Answers the requests of the page from a snapshot, the way `event-service` would. */
-export function answer(snapshot: Snapshot, path: string): Response {
+export async function answer(snapshot: Snapshot, path: string): Promise<Response> {
   const { pathname, searchParams } = new URL(path, 'http://demo')
   const [, eventId, revisionId] = /^\/api\/events\/([^/]+)(?:\/revisions\/([^/]+)\/raw)?$/.exec(pathname) ?? []
 
@@ -15,7 +16,7 @@ export function answer(snapshot: Snapshot, path: string): Response {
     case '/api/source':
       return Response.json({ mode: 'SNAPSHOT', lastContact: snapshot.savedAt })
     case '/api/news':
-      return Response.json(snapshot.news)
+      return Response.json(await currentNews(snapshot.news))
     case '/api/watches':
     case '/api/notifications':
       return Response.json([])

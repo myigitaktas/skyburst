@@ -4,9 +4,9 @@ There are two ways: a free demo with saved events, or a server that follows the 
 
 ## Free demo
 
-The demo is the website alone, without Java, Kafka or a database, so any host for static files can serve it. It shows real
-events that were saved from a running Skyburst and says when that was. Watches and notifications need the server and are left
-out. No credentials are involved.
+The demo is the website without Java, Kafka or a database. It shows real events that were saved from a running Skyburst and
+says when that was. Watches and notifications need the server and are left out. The news stay current: `api/news.mjs`, a small
+function on Vercel, fetches the feeds of NASA and ESO about once an hour. No credentials are involved.
 
 `vercel.json` contains all settings for [Vercel](https://vercel.com). Import the repository there and deploy it. Every push to
 `main` then updates the demo.

@@ -32,7 +32,7 @@ const snapshot: Snapshot = {
   news: [],
 }
 
-const page = async (path: string) => (await answer(snapshot, path).json()) as EventPage
+const page = async (path: string) => (await (await answer(snapshot, path)).json()) as EventPage
 
 it('serves the events in pages', async () => {
   const first = await page('/api/events?includeTests=false')
@@ -48,9 +48,10 @@ it('filters by signal', async () => {
 })
 
 it('serves details and original notices', async () => {
-  expect(await answer(snapshot, '/api/events/e3').json()).toMatchObject({ event: { id: 'e3' } })
-  expect(await answer(snapshot, '/api/events/e3/revisions/7/raw').json()).toEqual({ id: 'original' })
-  expect(answer(snapshot, '/api/events/unknown').status).toBe(404)
+  const get = (path: string) => answer(snapshot, path)
+  expect(await (await get('/api/events/e3')).json()).toMatchObject({ event: { id: 'e3' } })
+  expect(await (await get('/api/events/e3/revisions/7/raw')).json()).toEqual({ id: 'original' })
+  expect((await get('/api/events/unknown')).status).toBe(404)
 })
 
 it('contains real events only', () => {
