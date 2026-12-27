@@ -9,6 +9,7 @@ import {
   type Messenger,
   type SkyEvent,
 } from '../api'
+import { DEMO } from '../demo/mode'
 import { EventDetailPanel } from '../events/EventDetailPanel'
 import { EventList } from '../events/EventList'
 import { MESSENGERS } from '../format'
@@ -42,9 +43,11 @@ export function LivePage() {
   return (
     <>
       <div className="status-line">
-        <span className={connected ? 'connection live' : 'connection'} role="status">
-          {connected ? 'Live' : 'Reconnecting'}
-        </span>
+        {!DEMO && (
+          <span className={connected ? 'connection live' : 'connection'} role="status">
+            {connected ? 'Live' : 'Reconnecting'}
+          </span>
+        )}
         {source.data && <SourceNote source={source.data} now={now} />}
       </div>
       <div className="live-layout">
@@ -79,14 +82,16 @@ export function LivePage() {
               </button>
             )}
           </section>
-          <WatchPanel
-            watches={watches.data ?? []}
-            notifications={notifications.data ?? []}
-            selected={selected}
-            now={now}
-            onChange={() => setWatchVersion((previous) => previous + 1)}
-            onSelect={setSelectedId}
-          />
+          {!DEMO && (
+            <WatchPanel
+              watches={watches.data ?? []}
+              notifications={notifications.data ?? []}
+              selected={selected}
+              now={now}
+              onChange={() => setWatchVersion((previous) => previous + 1)}
+              onSelect={setSelectedId}
+            />
+          )}
         </div>
       </div>
     </>
@@ -115,14 +120,16 @@ function Filters({ filter, onChange }: FiltersProps) {
           </option>
         ))}
       </select>
-      <label>
-        <input
-          type="checkbox"
-          checked={filter.includeTests}
-          onChange={(change) => onChange({ ...filter, includeTests: change.target.checked })}
-        />
-        Include test notices
-      </label>
+      {!DEMO && (
+        <label>
+          <input
+            type="checkbox"
+            checked={filter.includeTests}
+            onChange={(change) => onChange({ ...filter, includeTests: change.target.checked })}
+          />
+          Include test notices
+        </label>
+      )}
     </div>
   )
 }

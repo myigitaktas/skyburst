@@ -1,4 +1,6 @@
 import { NavLink, Outlet, Route, Routes } from 'react-router'
+import { DEMO } from './demo/mode'
+import { NoticePage } from './demo/NoticePage'
 import { ArticlePage } from './encyclopedia/ArticlePage'
 import { EncyclopediaPage } from './encyclopedia/EncyclopediaPage'
 import { FamousEventPage } from './famous/FamousEventPage'
@@ -18,6 +20,7 @@ export function App() {
         <Route path="discoveries" element={<NewsPage />} />
         <Route path="encyclopedia" element={<EncyclopediaPage />} />
         <Route path="encyclopedia/:slug" element={<ArticlePage />} />
+        {DEMO && <Route path="notices/:eventId/:revisionId" element={<NoticePage />} />}
         <Route path="*" element={<p>This page does not exist.</p>} />
       </Route>
     </Routes>
@@ -32,7 +35,7 @@ function Layout() {
         <p>Brief cosmic events, as they are reported</p>
         <nav>
           <NavLink to="/" end>
-            Live sky
+            {DEMO ? 'Sky map' : 'Live sky'}
           </NavLink>
           <NavLink to="/guide">What am I looking at?</NavLink>
           <NavLink to="/famous-events">Famous events</NavLink>

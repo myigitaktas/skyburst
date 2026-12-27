@@ -1,5 +1,6 @@
 import type { Source } from '../api'
-import { ago } from '../format'
+import { REPOSITORY } from '../demo/mode'
+import { ago, day } from '../format'
 
 const SILENT_AFTER_MS = 5 * 60_000
 
@@ -7,6 +8,18 @@ const SILENT_AFTER_MS = 5 * 60_000
 export function SourceNote({ source, now }: { source: Source; now: number }) {
   if (source.mode === 'REPLAY') {
     return <span>These events are invented for demonstration. They are not real observations.</span>
+  }
+  if (source.mode === 'SNAPSHOT' && source.lastContact) {
+    return (
+      <span>
+        Real alerts from observatories, passed on by NASA and saved on {day(source.lastContact)}. This demo does not
+        update. The{' '}
+        <a href={REPOSITORY} target="_blank" rel="noreferrer">
+          full version
+        </a>{' '}
+        receives alerts within seconds.
+      </span>
+    )
   }
   if (!source.lastContact) {
     return <span className="error">Waiting for contact with NASA. New events cannot arrive yet.</span>

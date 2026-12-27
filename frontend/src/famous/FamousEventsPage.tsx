@@ -6,8 +6,8 @@ export function FamousEventsPage() {
     <div className="reading overview">
       <h2 className="page-title">Famous events</h2>
       <p>
-        Discoveries that changed astronomy, replayed step by step as the news came in. Unlike the simulated events on
-        the live sky, these really happened. Times and positions come from the published reports.
+        Discoveries that changed astronomy, replayed step by step as the news came in. Times and positions come from
+        the published reports.
       </p>
       <ul className="article-cards">
         {famousEvents.map(({ slug, title, date, teaser }) => (

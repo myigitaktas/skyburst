@@ -1,4 +1,24 @@
-# Running Skyburst on a public server
+# Publishing Skyburst
+
+There are two ways: a free demo with saved events, or a server that follows the notices live.
+
+## Free demo
+
+The demo is the website alone, without Java, Kafka or a database, so any host for static files can serve it. It shows real
+events that were saved from a running Skyburst and says when that was. Watches and notifications need the server and are left
+out. No credentials are involved.
+
+`vercel.json` contains all settings for [Vercel](https://vercel.com). Import the repository there and deploy it. Every push to
+`main` then updates the demo.
+
+To show newer events, start Skyburst with real notices, save them and commit the changed file:
+
+```sh
+docker run --rm --network skyburst_default -v ./frontend:/frontend node:22-alpine \
+  node /frontend/scripts/save-snapshot.mjs http://frontend:8080
+```
+
+## Public server
 
 `compose.production.yaml` turns the local setup into a public one. [Caddy](https://caddyserver.com) receives visitors, obtains
 the certificate for https and passes requests on to the web server. No other part can be reached from outside.
@@ -6,7 +26,7 @@ the certificate for https and passes requests on to the web server. No other par
 You need a server with 4 GB of memory running a current Debian or Ubuntu, and a domain. Skyburst itself uses about 1.5 GB;
 building it needs the rest.
 
-## Prepare the server
+### Prepare the server
 
 1. Sign in with an SSH key, then switch off password login: `PasswordAuthentication no` in `/etc/ssh/sshd_config.d/`.
 2. Turn on automatic security updates: `apt install unattended-upgrades`.
@@ -15,7 +35,7 @@ building it needs the rest.
 4. Install [Docker Engine](https://docs.docker.com/engine/install/).
 5. Let the domain point to the server: an `A` record, and an `AAAA` record if it has an IPv6 address.
 
-## Start
+### Start
 
 Clone the repository, copy `.env.example` to `.env`, fill it in and add:
 
@@ -33,7 +53,7 @@ chmod 600 .env
 docker compose up --build --detach --wait
 ```
 
-## Look after it
+### Look after it
 
 | Task | Command |
 | --- | --- |

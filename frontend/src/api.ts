@@ -1,3 +1,6 @@
+import { DEMO } from './demo/mode'
+import type { Snapshot } from './demo/snapshot'
+
 export type Messenger = 'ELECTROMAGNETIC' | 'GRAVITATIONAL_WAVE' | 'NEUTRINO'
 export type AlertType = 'INITIAL' | 'SUBSEQUENT' | 'UPDATE' | 'RETRACTION'
 
@@ -102,8 +105,16 @@ function watcherId(): string {
   return id
 }
 
+async function answerFromSnapshot(path: string): Promise<Response> {
+  const [{ answer }, { default: snapshot }] = await Promise.all([
+    import('./demo/answer'),
+    import('./demo/snapshot.json'),
+  ])
+  return answer(snapshot as unknown as Snapshot, path)
+}
+
 async function request(path: string, init?: RequestInit): Promise<Response> {
-  const response = await fetch(path, init)
+  const response = await (DEMO ? answerFromSnapshot(path) : fetch(path, init))
   if (!response.ok) {
     const problem = (await response.json().catch(() => null)) as { detail?: string } | null
     throw new Error(problem?.detail ?? `Request failed with status ${response.status}`)
@@ -126,12 +137,19 @@ export function fetchEvents(filter: EventFilter, after?: string): Promise<EventP
 
 export const fetchEvent = (id: string): Promise<EventDetail> => getJson(`/api/events/${id}`)
 
-export const rawNoticeUrl = (eventId: string, revisionId: number) =>
+const rawNoticePath = (eventId: string, revisionId: number | string) =>
   `/api/events/${eventId}/revisions/${revisionId}/raw`
 
-/** Where events come from. `lastContact` is null while it is unknown. */
+/** Where a visitor can read the original notice. */
+export const rawNoticeUrl = (eventId: string, revisionId: number) =>
+  DEMO ? `/notices/${eventId}/${revisionId}` : rawNoticePath(eventId, revisionId)
+
+export const fetchRawNotice = (eventId: string, revisionId: string): Promise<Record<string, unknown>> =>
+  getJson(rawNoticePath(eventId, revisionId))
+
+/** Where events come from. `lastContact` is null while it is unknown, and the time of saving for a snapshot. */
 export interface Source {
-  mode: 'REPLAY' | 'GCN'
+  mode: 'REPLAY' | 'GCN' | 'SNAPSHOT'
   lastContact: string | null
 }
 

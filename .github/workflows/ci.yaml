@@ -31,6 +31,7 @@ jobs:
       - run: npm run lint
       - run: npm test
       - run: npm run build
+      - run: npm run build:demo
 
   # Builds the real images and checks that a simulated notice reaches the browser's side of the system.
   system:

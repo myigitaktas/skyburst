@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { DEMO } from './demo/mode'
 
 const SETTLE_MS = 250
 const FALLBACK_REFRESH_MS = 60_000
@@ -12,6 +13,7 @@ export function useLiveVersion(): { version: number; connected: boolean } {
   const [connected, setConnected] = useState(false)
 
   useEffect(() => {
+    if (DEMO) return // a snapshot never changes
     let settling: ReturnType<typeof setTimeout> | undefined
     const bump = () => setVersion((previous) => previous + 1)
     const bumpSoon = () => {

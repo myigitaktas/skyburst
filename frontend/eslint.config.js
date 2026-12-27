@@ -7,4 +7,10 @@ export default tseslint.config(
   js.configs.recommended,
   tseslint.configs.strict,
   reactHooks.configs.flat.recommended,
+  {
+    files: ['scripts/**'],
+    languageOptions: {
+      globals: { URL: 'readonly', console: 'readonly', fetch: 'readonly', process: 'readonly', setTimeout: 'readonly' },
+    },
+  },
 )

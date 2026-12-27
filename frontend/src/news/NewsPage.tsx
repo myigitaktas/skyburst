@@ -1,7 +1,7 @@
-import { fetchNews } from '../api'
+import { fetchNews, fetchSource } from '../api'
+import { DEMO } from '../demo/mode'
+import { day } from '../format'
 import { useResource } from '../useResource'
-
-const day = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' })
 
 export function NewsPage() {
   const { data, error } = useResource(fetchNews, 0)
@@ -11,6 +11,7 @@ export function NewsPage() {
       <p>
         What is new in astrophysics. The headlines are collected automatically from NASA and from ESO, the European
         Southern Observatory.
+        {DEMO && <SavedOn />}
       </p>
       {error && <p className="error">{error}</p>}
       {data?.length === 0 && <p className="muted">No news yet. The first headlines arrive shortly after the start.</p>}
@@ -21,7 +22,7 @@ export function NewsPage() {
               {title}
             </a>
             <span className="muted">
-              {source}, {day.format(new Date(publishedAt))}
+              {source}, {day(publishedAt)}
             </span>
             <p>{summary}</p>
           </li>
@@ -37,4 +38,9 @@ export function NewsPage() {
       </p>
     </div>
   )
+}
+
+function SavedOn() {
+  const { data } = useResource(fetchSource, 0)
+  return data?.lastContact ? <> This demo shows those of {day(data.lastContact)}.</> : null
 }

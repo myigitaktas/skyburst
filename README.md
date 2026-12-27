@@ -33,7 +33,8 @@ For **real notices**, copy `.env.example` to `.env`, add your free GCN credentia
 your machine. Simulated events disappear from the page as soon as real notices are switched on. Expect a few events a
 day, often with hours between them.
 
-To put it on the internet, follow [docs/deployment.md](docs/deployment.md).
+To put it on the internet, follow [docs/deployment.md](docs/deployment.md). It describes a server with live notices and a free
+demo that shows saved ones.
 
 Metrics are optional: `docker compose --profile monitoring up --build` adds Grafana at <http://localhost:3001>.
 

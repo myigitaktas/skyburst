@@ -1,5 +1,6 @@
 import { useState, type ReactNode } from 'react'
 import { Link } from 'react-router'
+import { DEMO } from '../demo/mode'
 import { EventFacts, factsOf } from '../events/EventFacts'
 import { EventList } from '../events/EventList'
 import { NoticeHistory } from '../events/NoticeHistory'
@@ -28,8 +29,8 @@ export function GuidePage() {
       <h2 className="page-title">What am I looking at?</h2>
       <p>
         Every now and then something in the universe flashes, collides or explodes. Observatories report it within
-        seconds, and the <Link to="/">live sky</Link> shows these reports as they arrive. This page explains each part
-        of it. All events on this page are invented examples.
+        seconds, and the <Link to="/">sky map</Link> shows these reports. This page explains each part of it. All events
+        on this page are invented examples.
       </p>
       <p>
         <span className="pink">Everything pink</span> points something out. You will not find it on the real page.
@@ -309,6 +310,7 @@ function Watches() {
   return (
     <section>
       <h3>Watches and notifications</h3>
+      {DEMO && <p>This demo has no watches. The full version of Skyburst offers them on the live page.</p>}
       <ul className="items">
         <Item
           title="What a watch does"

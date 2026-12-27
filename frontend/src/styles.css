@@ -541,6 +541,12 @@ select {
   line-height: 1.2;
 }
 
+.notice {
+  overflow-x: auto;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
 .teaser {
   color: var(--muted);
   font-size: 1.1875rem;
