@@ -1,8 +1,10 @@
 package io.skyburst.ingest.source;
 
 import io.skyburst.contract.Topics;
+import io.skyburst.ingest.replay.ReplayProperties;
 import io.skyburst.ingest.source.SourceProperties.Gcn;
 import io.skyburst.ingest.source.SourceProperties.Mode;
+import java.time.Duration;
 import java.util.HashMap;
 import java.util.Map;
 import org.apache.kafka.clients.CommonClientConfigs;
@@ -35,11 +37,27 @@ class UpstreamKafkaConfig {
     /** Kafka clients only request tokens from URLs that the JVM explicitly allows. */
     private static final String ALLOWED_TOKEN_URLS = "org.apache.kafka.sasl.oauthbearer.allowed.urls";
 
+    /** GCN limits how often a client may ask for a token, so a refused one must not try again right away. */
+    private static final Duration PAUSE_AFTER_REFUSAL = Duration.ofMinutes(10);
+
     private static final int NOTICE_PARTITIONS = 3;
 
     @Bean
     ConcurrentKafkaListenerContainerFactory<String, String> upstreamListenerFactory(
             ConsumerFactory<?, ?> local, SourceProperties source) {
+        // An offset is committed only after its notice has been published downstream.
+        return listenerFactory(local, source, AckMode.RECORD);
+    }
+
+    /** Never commits anything, so that a restart does not go through the heartbeats it has missed. */
+    @Bean
+    ConcurrentKafkaListenerContainerFactory<String, String> heartbeatListenerFactory(
+            ConsumerFactory<?, ?> local, SourceProperties source) {
+        return listenerFactory(local, source, AckMode.MANUAL);
+    }
+
+    private static ConcurrentKafkaListenerContainerFactory<String, String> listenerFactory(
+            ConsumerFactory<?, ?> local, SourceProperties source, AckMode ackMode) {
         Map<String, Object> config = new HashMap<>(local.getConfigurationProperties());
         config.put(ConsumerConfig.GROUP_ID_CONFIG, source.groupId());
         config.put(ConsumerConfig.KEY_DESERIALIZER_CLASS_CONFIG, StringDeserializer.class);
@@ -52,23 +70,24 @@ class UpstreamKafkaConfig {
 
         var factory = new ConcurrentKafkaListenerContainerFactory<String, String>();
         factory.setConsumerFactory(new DefaultKafkaConsumerFactory<>(config));
-        // An offset is committed only after its notice has been published downstream.
-        factory.getContainerProperties().setAckMode(AckMode.RECORD);
+        factory.getContainerProperties().setAckMode(ackMode);
+        factory.getContainerProperties().setAuthExceptionRetryInterval(PAUSE_AFTER_REFUSAL);
         factory.setCommonErrorHandler(retryForever());
         return factory;
     }
 
     /** Read by {@link UpstreamListener} through an expression, since annotations need constant values. */
     @Bean
-    String[] sourceTopics(SourceProperties source) {
-        return source.topics().toArray(String[]::new);
+    String[] sourceTopics(SourceProperties source, ReplayProperties replay) {
+        return (source.mode() == Mode.GCN ? source.topics() : replay.topics()).toArray(String[]::new);
     }
 
     @Bean
     NewTopics outputTopics() {
         return new NewTopics(
                 TopicBuilder.name(Topics.NOTICES).partitions(NOTICE_PARTITIONS).replicas(1).build(),
-                TopicBuilder.name(Topics.REJECTED).partitions(1).replicas(1).build());
+                TopicBuilder.name(Topics.REJECTED).partitions(1).replicas(1).build(),
+                TopicBuilder.name(Topics.CONTACT).partitions(1).replicas(1).build());
     }
 
     private static void connectToGcn(Map<String, Object> config, Gcn gcn) {

@@ -26,6 +26,8 @@ class UpstreamListener {
 
     private static final long PUBLISH_TIMEOUT_SECONDS = 30;
 
+    private static final int MAX_REJECTED_LENGTH = 200_000;
+
     private final NoticeNormalizer normalizer;
     private final KafkaTemplate<String, String> kafka;
     private final JsonMapper json;
@@ -73,7 +75,11 @@ class UpstreamListener {
     private void reject(ConsumerRecord<String, String> message, RuntimeException cause) throws Exception {
         log.warn("Rejected {}-{}@{}: {}",
                 message.topic(), message.partition(), message.offset(), cause.getMessage());
-        var rejected = new ProducerRecord<>(Topics.REJECTED, message.key(), message.value());
+        String value = message.value();
+        boolean tooLarge = value != null && value.length() > MAX_REJECTED_LENGTH;
+        // The local broker would refuse a very large message, and the listener would try forever.
+        var rejected = new ProducerRecord<>(
+                Topics.REJECTED, message.key(), tooLarge ? value.substring(0, MAX_REJECTED_LENGTH) : value);
         addHeader(rejected, "source-topic", message.topic());
         addHeader(rejected, "source-partition", String.valueOf(message.partition()));
         addHeader(rejected, "source-offset", String.valueOf(message.offset()));

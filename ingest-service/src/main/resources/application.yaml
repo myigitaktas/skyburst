@@ -28,17 +28,23 @@ skyburst:
   source:
     mode: ${SKYBURST_SOURCE_MODE:replay}
     group-id: ${SKYBURST_SOURCE_GROUP_ID:skyburst-ingest}
+    heartbeat-topic: gcn.heartbeat
     topics:
+      - gcn.classic.voevent.FERMI_GBM_FLT_POS
+      - gcn.classic.voevent.FERMI_GBM_GND_POS
+      - gcn.classic.voevent.FERMI_GBM_FIN_POS
       - gcn.notices.chime.frb
       - gcn.notices.dsa110.frb
       - gcn.notices.einstein_probe.wxt.alert
-      - gcn.notices.fermi.gbm
       - gcn.notices.icecube.gold_bronze_track_alerts
       - gcn.notices.icecube.lvk_nu_track_search
       - gcn.notices.maxi.gsc.known
       - gcn.notices.maxi.gsc.unknown
       - gcn.notices.snews2.coincidence
       - gcn.notices.superk.sn_alert
+      - gcn.notices.svom.voevent.eclairs
+      - gcn.notices.svom.voevent.grm
+      - gcn.notices.svom.voevent.mxt
       - gcn.notices.swift.bat.guano
       - igwn.gwalert
     gcn:
@@ -49,3 +55,13 @@ skyburst:
   replay:
     enabled: ${SKYBURST_REPLAY_ENABLED:true}
     pause: ${SKYBURST_REPLAY_PAUSE:5m}
+    topics:
+      - gcn.notices.chime.frb
+      - gcn.notices.einstein_probe.wxt.alert
+      - gcn.notices.fermi.gbm
+      - gcn.notices.icecube.gold_bronze_track_alerts
+      - gcn.notices.maxi.gsc.unknown
+      - gcn.notices.snews2.coincidence
+      - gcn.notices.superk.sn_alert
+      - gcn.notices.swift.bat.guano
+      - igwn.gwalert

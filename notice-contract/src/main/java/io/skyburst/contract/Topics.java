@@ -12,6 +12,9 @@ public final class Topics {
     /** Normalized notices that event-service could not process. */
     public static final String DEAD_LETTER = "skyburst.notices.dlt";
 
+    /** Says, about once a minute, that the connection to the real source works. The value is the time of contact. */
+    public static final String CONTACT = "skyburst.contact";
+
     private Topics() {
     }
 }

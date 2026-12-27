@@ -11,6 +11,7 @@ import org.springframework.validation.annotation.Validated;
  * Where upstream notices come from.
  *
  * @param mode    REPLAY reads simulated scenarios from the local broker, GCN reads NASA's live broker
+ * @param topics  what to read from NASA's broker
  * @param groupId consumer group on the upstream broker, whose offsets decide where a restart resumes
  */
 @Validated
