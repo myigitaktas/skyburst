@@ -129,6 +129,14 @@ export const fetchEvent = (id: string): Promise<EventDetail> => getJson(`/api/ev
 export const rawNoticeUrl = (eventId: string, revisionId: number) =>
   `/api/events/${eventId}/revisions/${revisionId}/raw`
 
+/** Where events come from. `lastContact` is null while it is unknown. */
+export interface Source {
+  mode: 'REPLAY' | 'GCN'
+  lastContact: string | null
+}
+
+export const fetchSource = (): Promise<Source> => getJson('/api/source')
+
 export const fetchNews = (): Promise<NewsItem[]> => getJson('/api/news')
 
 export const fetchWatches = (): Promise<Watch[]> => getJson('/api/watches', { headers: asWatcher() })

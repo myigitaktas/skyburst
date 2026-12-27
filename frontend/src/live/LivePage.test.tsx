@@ -28,6 +28,7 @@ const burst: SkyEvent = {
 const responses: Record<string, unknown> = {
   '/api/events?includeTests=false': { events: [burst], next: null },
   '/api/events/e1': { event: burst, revisions: [], related: [] },
+  '/api/source': { mode: 'REPLAY', lastContact: null },
   '/api/watches': [],
   '/api/notifications': [],
 }

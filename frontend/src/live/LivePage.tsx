@@ -3,6 +3,7 @@ import { useSearchParams } from 'react-router'
 import {
   fetchEvents,
   fetchNotifications,
+  fetchSource,
   fetchWatches,
   type EventFilter,
   type Messenger,
@@ -12,6 +13,7 @@ import { EventDetailPanel } from '../events/EventDetailPanel'
 import { EventList } from '../events/EventList'
 import { MESSENGERS } from '../format'
 import { SkyMap } from '../sky/SkyMap'
+import { SourceNote } from './SourceNote'
 import { useLiveVersion } from '../useLiveVersion'
 import { useResource } from '../useResource'
 import { WatchPanel } from '../watches/WatchPanel'
@@ -29,6 +31,7 @@ export function LivePage() {
   const page = useResource(loadEvents, version)
   const older = useOlderEvents(filter)
   const watches = useResource(fetchWatches, watchVersion)
+  const source = useResource(fetchSource, version)
   const notifications = useResource(fetchNotifications, version + watchVersion)
 
   const newest = page.data?.events ?? []
@@ -42,9 +45,7 @@ export function LivePage() {
         <span className={connected ? 'connection live' : 'connection'} role="status">
           {connected ? 'Live' : 'Reconnecting'}
         </span>
-        {events.some((event) => event.simulated) && (
-          <span>Events marked “Simulated” are invented for demonstration. They are not real observations.</span>
-        )}
+        {source.data && <SourceNote source={source.data} now={now} />}
       </div>
       <div className="live-layout">
         <div className="sky-column">
