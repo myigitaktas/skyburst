@@ -15,3 +15,11 @@ updates:
     directory: /
     schedule: { interval: monthly }
     groups: { actions: { patterns: ["*"] } }
+  - package-ecosystem: docker
+    directories: [/, /frontend]
+    schedule: { interval: monthly }
+    groups: { images: { patterns: ["*"] } }
+  - package-ecosystem: docker-compose
+    directory: /
+    schedule: { interval: monthly }
+    groups: { services: { patterns: ["*"] } }

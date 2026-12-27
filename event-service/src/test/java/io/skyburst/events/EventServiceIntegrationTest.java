@@ -58,7 +58,7 @@ class EventServiceIntegrationTest {
     @Container
     @ServiceConnection
     static final KafkaContainer KAFKA =
-            new KafkaContainer("apache/kafka:4.1.0").withStartupAttempts(3);
+            new KafkaContainer("apache/kafka:4.4.0").withStartupAttempts(3);
 
     @Container
     @ServiceConnection(name = "redis")

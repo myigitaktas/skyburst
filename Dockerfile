@@ -15,6 +15,8 @@ RUN mvn -B -q package -pl ${SERVICE} -am -DskipTests \
  && mv /app/${SERVICE}-*.jar /app/service.jar
 
 FROM eclipse-temurin:21-jre-alpine
+# Fixes that are newer than the base image.
+RUN apk upgrade --no-cache
 RUN adduser -S -u 10001 skyburst
 WORKDIR /app
 COPY --from=build /app/lib lib

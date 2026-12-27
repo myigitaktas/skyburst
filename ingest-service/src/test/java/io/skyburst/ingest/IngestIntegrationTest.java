@@ -30,7 +30,7 @@ class IngestIntegrationTest {
     @Container
     @ServiceConnection
     static final KafkaContainer KAFKA =
-            new KafkaContainer("apache/kafka:4.1.0").withStartupAttempts(3);
+            new KafkaContainer("apache/kafka:4.4.0").withStartupAttempts(3);
 
     @Autowired
     private KafkaTemplate<String, String> kafka;
