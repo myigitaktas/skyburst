@@ -1,6 +1,8 @@
 import { NavLink, Outlet, Route, Routes } from 'react-router'
 import { ArticlePage } from './encyclopedia/ArticlePage'
 import { EncyclopediaPage } from './encyclopedia/EncyclopediaPage'
+import { FamousEventPage } from './famous/FamousEventPage'
+import { FamousEventsPage } from './famous/FamousEventsPage'
 import { GuidePage } from './guide/GuidePage'
 import { LivePage } from './live/LivePage'
 
@@ -10,6 +12,8 @@ export function App() {
       <Route element={<Layout />}>
         <Route index element={<LivePage />} />
         <Route path="guide" element={<GuidePage />} />
+        <Route path="famous-events" element={<FamousEventsPage />} />
+        <Route path="famous-events/:slug" element={<FamousEventPage />} />
         <Route path="encyclopedia" element={<EncyclopediaPage />} />
         <Route path="encyclopedia/:slug" element={<ArticlePage />} />
         <Route path="*" element={<p>This page does not exist.</p>} />
@@ -29,6 +33,7 @@ function Layout() {
             Live sky
           </NavLink>
           <NavLink to="/guide">What am I looking at?</NavLink>
+          <NavLink to="/famous-events">Famous events</NavLink>
           <NavLink to="/encyclopedia">Encyclopedia</NavLink>
         </nav>
       </header>
