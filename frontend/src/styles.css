@@ -21,8 +21,7 @@
 }
 
 body {
-  margin: 0 auto;
-  max-width: 93.75rem;
+  margin: 0;
   padding: 0 1.25rem 1.5rem;
   font-size: 0.9375rem;
 }
@@ -128,8 +127,10 @@ nav a.active {
 }
 
 .live-layout {
+  /* As wide as possible while the whole map still fits on the screen. The lists get what is left. */
+  --map-width: max(40rem, (100vh - 12rem) * 1.96);
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 23.75rem;
+  grid-template-columns: minmax(0, var(--map-width)) minmax(23.75rem, 1fr);
   gap: 1rem;
   align-items: start;
 }
@@ -163,6 +164,12 @@ footer {
 
 footer {
   margin-top: 1.5rem;
+}
+
+/* On very wide screens the panels stand next to each other. */
+.side-column {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 21rem), 1fr));
+  align-items: start;
 }
 
 /* Map */
@@ -269,7 +276,7 @@ figcaption {
 /* Lists */
 
 .event-list {
-  max-height: 27.5rem;
+  max-height: max(27.5rem, 100vh - 46rem);
   overflow-y: auto;
 }
 
