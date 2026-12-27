@@ -863,6 +863,24 @@ select {
   }
 }
 
+/* News */
+
+.news {
+  display: grid;
+  gap: 22px;
+}
+
+.news li {
+  display: grid;
+  gap: 4px;
+}
+
+.news a {
+  font-size: 19px;
+  font-weight: 600;
+  line-height: 1.35;
+}
+
 /* Drawings */
 
 .drawing {

@@ -77,6 +77,14 @@ export interface Notification {
   createdAt: string
 }
 
+export interface NewsItem {
+  source: string
+  title: string
+  summary: string
+  link: string
+  publishedAt: string
+}
+
 export interface EventFilter {
   messenger: Messenger | null
   includeTests: boolean
@@ -120,6 +128,8 @@ export const fetchEvent = (id: string): Promise<EventDetail> => getJson(`/api/ev
 
 export const rawNoticeUrl = (eventId: string, revisionId: number) =>
   `/api/events/${eventId}/revisions/${revisionId}/raw`
+
+export const fetchNews = (): Promise<NewsItem[]> => getJson('/api/news')
 
 export const fetchWatches = (): Promise<Watch[]> => getJson('/api/watches', { headers: asWatcher() })
 

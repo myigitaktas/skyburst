@@ -5,6 +5,7 @@ import { FamousEventPage } from './famous/FamousEventPage'
 import { FamousEventsPage } from './famous/FamousEventsPage'
 import { GuidePage } from './guide/GuidePage'
 import { LivePage } from './live/LivePage'
+import { NewsPage } from './news/NewsPage'
 
 export function App() {
   return (
@@ -14,6 +15,7 @@ export function App() {
         <Route path="guide" element={<GuidePage />} />
         <Route path="famous-events" element={<FamousEventsPage />} />
         <Route path="famous-events/:slug" element={<FamousEventPage />} />
+        <Route path="discoveries" element={<NewsPage />} />
         <Route path="encyclopedia" element={<EncyclopediaPage />} />
         <Route path="encyclopedia/:slug" element={<ArticlePage />} />
         <Route path="*" element={<p>This page does not exist.</p>} />
@@ -34,6 +36,7 @@ function Layout() {
           </NavLink>
           <NavLink to="/guide">What am I looking at?</NavLink>
           <NavLink to="/famous-events">Famous events</NavLink>
+          <NavLink to="/discoveries">Recent discoveries</NavLink>
           <NavLink to="/encyclopedia">Encyclopedia</NavLink>
         </nav>
       </header>
