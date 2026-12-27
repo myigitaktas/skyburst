@@ -4,6 +4,7 @@ import { writeFile } from 'node:fs/promises'
 
 const server = process.argv[2] ?? 'http://localhost:3000'
 const target = new URL('../src/demo/snapshot.json', import.meta.url)
+const EMAIL = /[\w.+-]+@[\w-]+(\.[\w-]+)+/g
 const PAUSE_MS = 120 // stays below the request limit of the web server
 
 async function get(path) {
@@ -37,5 +38,7 @@ for (const { id } of listed) {
 }
 
 const snapshot = { savedAt: new Date().toISOString(), events, notices, news: await get('/api/news') }
-await writeFile(target, JSON.stringify(snapshot, null, 1) + '\n')
+// Some notices name a contact person, whose address the demo need not spread.
+const mask = (_, value) => (typeof value === 'string' ? value.replace(EMAIL, '[address removed]') : value)
+await writeFile(target, JSON.stringify(snapshot, mask, 1) + '\n')
 console.log(`Saved ${events.length} events, ${Object.keys(notices).length} notices and ${snapshot.news.length} headlines`)
