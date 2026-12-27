@@ -174,6 +174,13 @@ footer {
 
 /* Map */
 
+/* Small maps get larger labels. The sizes below are relative to the map, not to the screen. */
+.sky-map,
+.map-picture,
+.replay > div {
+  container-type: inline-size;
+}
+
 .sky-chart {
   display: block;
   width: 100%;
@@ -246,6 +253,27 @@ footer {
 
 .event-label.single {
   font-size: calc(14px * var(--scale));
+}
+
+@container (max-width: 800px) {
+  .grid-labels {
+    font-size: calc(18px * var(--scale));
+  }
+
+  .event-label.single {
+    font-size: calc(22px * var(--scale));
+  }
+}
+
+@container (max-width: 500px) {
+  .grid-labels {
+    /* Squared, because an enlarged view needs less help. */
+    font-size: calc(24px * var(--scale) * var(--scale));
+  }
+
+  .event-label.single {
+    font-size: calc(30px * var(--scale));
+  }
 }
 
 .watch-region {
@@ -1038,14 +1066,6 @@ select {
 
   .history span {
     grid-column: 1 / -1;
-  }
-
-  .grid-labels {
-    font-size: calc(18px * var(--scale));
-  }
-
-  .event-label.single {
-    font-size: calc(24px * var(--scale));
   }
 }
 
