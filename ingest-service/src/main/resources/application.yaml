@@ -24,6 +24,11 @@ management:
       probes:
         enabled: true
 
+logging:
+  level:
+    # It writes the client id into the log at every sign-in.
+    org.apache.kafka.common.security.oauthbearer.internals.expiring: warn
+
 skyburst:
   source:
     mode: ${SKYBURST_SOURCE_MODE:replay}
