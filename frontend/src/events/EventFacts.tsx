@@ -6,7 +6,40 @@ import { MESSENGERS, degrees, eventTitle, falseAlarm, position, utc } from '../f
 import { MessengerIcon } from '../sky/SkyMap'
 import { Badges } from './Badges'
 
-export function EventFacts({ event }: { event: SkyEvent }) {
+export interface Fact {
+  label: string
+  value: string
+}
+
+/** What is known about an event. Facts that were not reported are left out. */
+export function factsOf(event: SkyEvent): Fact[] {
+  const facts = [
+    { label: 'Observed by', value: event.mission + (event.instrument ? ` (${event.instrument})` : '') },
+    { label: 'Signal', value: MESSENGERS[event.messenger].label },
+    { label: 'Triggered', value: utc(event.triggerTime) },
+    {
+      label: 'Position',
+      value: event.ra !== null && event.dec !== null ? position(event.ra, event.dec) : 'Not reported',
+    },
+  ]
+  if (event.errorRadius !== null) {
+    const confidence = event.containment === null ? '' : ` (${Math.round(event.containment * 100)}% confidence)`
+    facts.push({ label: 'Uncertainty', value: `${degrees(event.errorRadius)} radius${confidence}` })
+  }
+  if (event.classification) facts.push({ label: 'Likely source', value: event.classification })
+  if (event.falseAlarmRate !== null) {
+    facts.push({ label: 'Noise like this', value: falseAlarm(event.falseAlarmRate) })
+  }
+  return facts
+}
+
+interface Props {
+  event: SkyEvent
+  /** Extra content in front of a fact's label. */
+  mark?: (label: string) => ReactNode
+}
+
+export function EventFacts({ event, mark }: Props) {
   const article = articleAbout(event)
   return (
     <>
@@ -15,38 +48,19 @@ export function EventFacts({ event }: { event: SkyEvent }) {
       </h2>
       <Badges event={event} />
       <dl>
-        <Fact label="Observed by">
-          {event.mission}
-          {event.instrument && ` (${event.instrument})`}
-        </Fact>
-        <Fact label="Signal">{MESSENGERS[event.messenger].label}</Fact>
-        <Fact label="Triggered">{utc(event.triggerTime)}</Fact>
-        <Fact label="Position">
-          {event.ra !== null && event.dec !== null ? position(event.ra, event.dec) : 'Not reported'}
-        </Fact>
-        {event.errorRadius !== null && (
-          <Fact label="Uncertainty">
-            {degrees(event.errorRadius)} radius
-            {event.containment !== null && ` (${Math.round(event.containment * 100)}% confidence)`}
-          </Fact>
-        )}
-        {event.classification && <Fact label="Likely source">{event.classification}</Fact>}
-        {event.falseAlarmRate !== null && (
-          <Fact label="Noise like this">{falseAlarm(event.falseAlarmRate)}</Fact>
-        )}
+        {factsOf(event).map(({ label, value }) => (
+          <div key={label}>
+            <dt>
+              {mark?.(label)}
+              {label}
+            </dt>
+            <dd>{value}</dd>
+          </div>
+        ))}
       </dl>
       <p>
         <Link to={`/encyclopedia/${article.slug}`}>What is this? Read about {article.title.toLowerCase()}</Link>
       </p>
     </>
-  )
-}
-
-function Fact({ label, children }: { label: string; children: ReactNode }) {
-  return (
-    <div>
-      <dt>{label}</dt>
-      <dd>{children}</dd>
-    </div>
   )
 }

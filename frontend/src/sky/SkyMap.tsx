@@ -57,90 +57,10 @@ interface Props {
   children?: ReactNode
 }
 
-export function SkyMap({ events, watches, selectedId, onSelect, children }: Props) {
-  const [hoveredId, setHoveredId] = useState<string | null>(null)
-  // Oldest first, so that the newest event is drawn on top.
-  const placed = useMemo(() => events.flatMap(place).reverse(), [events])
-  const labelled = placed.filter(({ event }) => event.id === hoveredId || event.id === selectedId)
-
+export function SkyMap(props: Props) {
   return (
     <figure className="sky-map">
-      <svg viewBox={`0 0 ${MAP_WIDTH} ${MAP_HEIGHT}`} role="group" aria-label="Map of the sky with recent events">
-        <path className="sky" d={outline} />
-        <path className="milky-way" d={milkyWay} />
-        <path className="grid" d={grid} />
-        <g className="grid-labels">
-          {hourLabels.map(({ text, point }) => (
-            <text key={text} x={point[0] + 4} y={point[1] - 4}>
-              {text}
-            </text>
-          ))}
-          {declinationLabels.map(({ text, point }) => (
-            <text key={text} x={point[0] + 4} y={point[1] - 4}>
-              {text}
-            </text>
-          ))}
-          <text x={galacticCentre[0]} y={galacticCentre[1] + 24} textAnchor="middle">
-            Galactic centre
-          </text>
-        </g>
-
-        {watches.map((watch) =>
-          watch.ra !== null && watch.dec !== null && watch.radius !== null ? (
-            <path
-              key={watch.id}
-              className="watch-region"
-              d={path(circle(watch.ra, watch.dec, watch.radius)) ?? ''}
-            />
-          ) : null,
-        )}
-
-        {placed.map(({ event, x, y, region }) => (
-          <g
-            key={event.id}
-            className={`event ${event.status === 'RETRACTED' ? 'retracted' : ''} ${
-              event.id === selectedId ? 'selected' : ''
-            }`}
-            style={{ color: MESSENGERS[event.messenger].color }}
-          >
-            {region && <path className="region" d={region} />}
-            <path className="marker" d={MARKERS[event.messenger]} transform={`translate(${x},${y})`} />
-            <circle
-              className="hit-area"
-              cx={x}
-              cy={y}
-              r={14}
-              role="button"
-              tabIndex={0}
-              aria-label={`${event.mission} ${eventTitle(event)}`}
-              onClick={() => onSelect(event.id)}
-              onKeyDown={(key) => {
-                if (key.key === 'Enter' || key.key === ' ') {
-                  key.preventDefault()
-                  onSelect(event.id)
-                }
-              }}
-              onPointerEnter={() => setHoveredId(event.id)}
-              onPointerLeave={() => setHoveredId(null)}
-              onFocus={() => setHoveredId(event.id)}
-              onBlur={() => setHoveredId(null)}
-            />
-          </g>
-        ))}
-
-        {labelled.map(({ event, x, y }) => (
-          <text
-            key={event.id}
-            className="event-label"
-            x={x + (x > MAP_WIDTH / 2 ? -14 : 14)}
-            y={y - 10}
-            textAnchor={x > MAP_WIDTH / 2 ? 'end' : 'start'}
-          >
-            {event.mission} · {eventTitle(event)}
-          </text>
-        ))}
-        {children}
-      </svg>
+      <SkyChart {...props} />
       <figcaption>
         {(Object.keys(MESSENGERS) as Messenger[]).map((messenger) => (
           <span key={messenger} className="legend-item">
@@ -153,6 +73,105 @@ export function SkyMap({ events, watches, selectedId, onSelect, children }: Prop
         </span>
       </figcaption>
     </figure>
+  )
+}
+
+interface ChartProps extends Props {
+  /** The part of the map to show, as an SVG view box. The whole map if left out. */
+  view?: string
+}
+
+/** The map without its legend. */
+export function SkyChart({
+  events,
+  watches,
+  selectedId,
+  onSelect,
+  children,
+  view = `0 0 ${MAP_WIDTH} ${MAP_HEIGHT}`,
+}: ChartProps) {
+  const [hoveredId, setHoveredId] = useState<string | null>(null)
+  // Oldest first, so that the newest event is drawn on top.
+  const placed = useMemo(() => events.flatMap(place).reverse(), [events])
+  const labelled = placed.filter(({ event }) => event.id === hoveredId || event.id === selectedId)
+
+  return (
+    <svg className="sky-chart" viewBox={view} role="group" aria-label="Map of the sky with recent events">
+      <path className="sky" d={outline} />
+      <path className="milky-way" d={milkyWay} />
+      <path className="grid" d={grid} />
+      <g className="grid-labels">
+        {hourLabels.map(({ text, point }) => (
+          <text key={text} x={point[0] + 4} y={point[1] - 4}>
+            {text}
+          </text>
+        ))}
+        {declinationLabels.map(({ text, point }) => (
+          <text key={text} x={point[0] + 4} y={point[1] - 4}>
+            {text}
+          </text>
+        ))}
+        <text x={galacticCentre[0]} y={galacticCentre[1] + 24} textAnchor="middle">
+          Galactic centre
+        </text>
+      </g>
+
+      {watches.map((watch) =>
+        watch.ra !== null && watch.dec !== null && watch.radius !== null ? (
+          <path
+            key={watch.id}
+            className="watch-region"
+            d={path(circle(watch.ra, watch.dec, watch.radius)) ?? ''}
+          />
+        ) : null,
+      )}
+
+      {placed.map(({ event, x, y, region }) => (
+        <g
+          key={event.id}
+          className={`event ${event.status === 'RETRACTED' ? 'retracted' : ''} ${
+            event.id === selectedId ? 'selected' : ''
+          }`}
+          style={{ color: MESSENGERS[event.messenger].color }}
+        >
+          {region && <path className="region" d={region} />}
+          <path className="marker" d={MARKERS[event.messenger]} transform={`translate(${x},${y})`} />
+          <circle
+            className="hit-area"
+            cx={x}
+            cy={y}
+            r={14}
+            role="button"
+            tabIndex={0}
+            aria-label={`${event.mission} ${eventTitle(event)}`}
+            onClick={() => onSelect(event.id)}
+            onKeyDown={(key) => {
+              if (key.key === 'Enter' || key.key === ' ') {
+                key.preventDefault()
+                onSelect(event.id)
+              }
+            }}
+            onPointerEnter={() => setHoveredId(event.id)}
+            onPointerLeave={() => setHoveredId(null)}
+            onFocus={() => setHoveredId(event.id)}
+            onBlur={() => setHoveredId(null)}
+          />
+        </g>
+      ))}
+
+      {labelled.map(({ event, x, y }) => (
+        <text
+          key={event.id}
+          className="event-label"
+          x={x + (x > MAP_WIDTH / 2 ? -14 : 14)}
+          y={y - 10}
+          textAnchor={x > MAP_WIDTH / 2 ? 'end' : 'start'}
+        >
+          {event.mission} · {eventTitle(event)}
+        </text>
+      ))}
+      {children}
+    </svg>
   )
 }
 

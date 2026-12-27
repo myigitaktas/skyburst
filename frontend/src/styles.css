@@ -165,7 +165,7 @@ footer {
 
 /* Map */
 
-.sky-map > svg {
+.sky-chart {
   display: block;
   width: 100%;
 }
