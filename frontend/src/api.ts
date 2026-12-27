@@ -1,5 +1,4 @@
 import { DEMO } from './demo/mode'
-import type { Snapshot } from './demo/snapshot'
 
 export type Messenger = 'ELECTROMAGNETIC' | 'GRAVITATIONAL_WAVE' | 'NEUTRINO'
 export type AlertType = 'INITIAL' | 'SUBSEQUENT' | 'UPDATE' | 'RETRACTION'
@@ -106,11 +105,8 @@ function watcherId(): string {
 }
 
 async function answerFromSnapshot(path: string): Promise<Response> {
-  const [{ answer }, { default: snapshot }] = await Promise.all([
-    import('./demo/answer'),
-    import('./demo/snapshot.json'),
-  ])
-  return answer(snapshot as unknown as Snapshot, path)
+  const [{ answer }, { loadSnapshot }] = await Promise.all([import('./demo/answer'), import('./demo/load')])
+  return answer(await loadSnapshot(), path)
 }
 
 async function request(path: string, init?: RequestInit): Promise<Response> {

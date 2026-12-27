@@ -1,6 +1,6 @@
 import type { Source } from '../api'
 import { REPOSITORY } from '../demo/mode'
-import { ago, day } from '../format'
+import { ago, clock, day } from '../format'
 
 const SILENT_AFTER_MS = 5 * 60_000
 
@@ -12,8 +12,8 @@ export function SourceNote({ source, now }: { source: Source; now: number }) {
   if (source.mode === 'SNAPSHOT' && source.firstEvent && source.lastContact) {
     return (
       <span>
-        A fixed copy of real alerts from {day(source.firstEvent)} to {day(source.lastContact)}, passed on by NASA. No new
-        events appear in this demo. The{' '}
+        Real alerts since {day(source.firstEvent)}, passed on by NASA. This demo is a copy, last updated on{' '}
+        {day(source.lastContact)} at {clock(source.lastContact)}. The{' '}
         <a href={REPOSITORY} target="_blank" rel="noreferrer">
           full version
         </a>{' '}

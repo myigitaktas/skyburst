@@ -24,6 +24,9 @@ const longDate = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'long
 
 export const day = (time: string): string => longDate.format(new Date(time))
 
+/** Hours and minutes, for texts that already name the day. */
+export const clock = (time: string): string => `${new Date(time).toISOString().slice(11, 16)} UTC`
+
 export function ago(time: string, now: number): string {
   const seconds = Math.max(0, Math.round((now - Date.parse(time)) / 1000))
   if (seconds < 60) return `${seconds} s ago`
