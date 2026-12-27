@@ -26,9 +26,11 @@ import tools.jackson.databind.json.JsonMapper;
 @SpringBootTest(properties = "skyburst.replay.enabled=false")
 class IngestIntegrationTest {
 
+    // The start script can fail with "Text file busy" when Docker is slow, so a failed start is repeated.
     @Container
     @ServiceConnection
-    static final KafkaContainer KAFKA = new KafkaContainer("apache/kafka:4.1.0");
+    static final KafkaContainer KAFKA =
+            new KafkaContainer("apache/kafka:4.1.0").withStartupAttempts(3);
 
     @Autowired
     private KafkaTemplate<String, String> kafka;

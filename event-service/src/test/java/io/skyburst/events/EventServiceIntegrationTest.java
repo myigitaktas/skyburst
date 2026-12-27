@@ -51,9 +51,11 @@ class EventServiceIntegrationTest {
     @ServiceConnection
     static final PostgreSQLContainer POSTGRES = new PostgreSQLContainer("postgres:17-alpine");
 
+    // The start script can fail with "Text file busy" when Docker is slow, so a failed start is repeated.
     @Container
     @ServiceConnection
-    static final KafkaContainer KAFKA = new KafkaContainer("apache/kafka:4.1.0");
+    static final KafkaContainer KAFKA =
+            new KafkaContainer("apache/kafka:4.1.0").withStartupAttempts(3);
 
     @Container
     @ServiceConnection(name = "redis")
