@@ -141,6 +141,24 @@ class NoticeNormalizerTest {
     }
 
     @Test
+    void acceptsRightAscensionBelowZero() {
+        assertThat(read("gcn.notices.superk.sn_alert", "{\"id\": \"1\", \"ra\": -90.5, \"dec\": 40}").ra()).isEqualTo(269.5);
+    }
+
+    @ParameterizedTest
+    @CsvSource({
+        "2026-03-01T09:58:00.730103000Z, true",
+        "2026-03-01T09:58:00.731250000Z, false",
+    })
+    void recognisesDrillsThatAreNotLabelled(String secondDetector, boolean drill) {
+        NormalizedNotice notice = read("gcn.notices.snews2.coincidence", """
+                {"id": "1", "alert_tense": "current", "event_times_utc": ["2026-03-01T09:58:00.730103000Z", "%s"]}
+                """.formatted(secondDetector));
+
+        assertThat(notice.test()).isEqualTo(drill);
+    }
+
+    @Test
     void readsGravitationalWaveRetractionsAndMockEvents() {
         NormalizedNotice notice = read("igwn.gwalert", """
                 {"alert_type": "RETRACTION", "time_created": "2026-03-01T09:59:00Z", "superevent_id": "MS260301a",

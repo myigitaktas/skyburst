@@ -56,7 +56,7 @@ class GcnNoticeFormat implements NoticeFormat {
         Instant alertTime = statedAlertTime != null ? statedAlertTime : raw.publishedAt();
         Instant triggerTime = Fields.time(json, "trigger_time");
 
-        Double ra = Fields.number(json, "ra");
+        Double ra = rightAscension(json);
         Double dec = Fields.number(json, "dec");
         boolean localized = ra != null && dec != null;
         if (localized) {
@@ -70,7 +70,7 @@ class GcnNoticeFormat implements NoticeFormat {
                 Fields.text(json, "event_name"),
                 messenger(segment, json),
                 alertType(json),
-                TEST_TENSES.contains(json.path("alert_tense").asString("current")),
+                isTest(json),
                 raw.simulated(),
                 Fields.integer(json, "record_number"),
                 triggerTime != null ? triggerTime : alertTime,
@@ -118,6 +118,25 @@ class GcnNoticeFormat implements NoticeFormat {
             case "GW" -> Messenger.GRAVITATIONAL_WAVE;
             default -> Messenger.ELECTROMAGNETIC;
         };
+    }
+
+    private static boolean isTest(JsonNode json) {
+        return TEST_TENSES.contains(json.path("alert_tense").asString("current")) || isUnlabelledDrill(json);
+    }
+
+    /**
+     * SNEWS does not label all of its drills. They give away that they are invented by stating the same time for
+     * every detector, down to the last digit, although the detectors are spread over the world.
+     */
+    private static boolean isUnlabelledDrill(JsonNode json) {
+        JsonNode times = json.path("event_times_utc");
+        return times.size() > 1 && times.valueStream().distinct().count() == 1;
+    }
+
+    /** Super-Kamiokande counts from -180 to 180 degrees, everybody else from 0 to 360. */
+    private static Double rightAscension(JsonNode json) {
+        Double ra = Fields.number(json, "ra");
+        return ra != null && ra < 0 && ra >= -180 ? Double.valueOf(ra + 360) : ra;
     }
 
     private static AlertType alertType(JsonNode json) {
