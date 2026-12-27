@@ -11,15 +11,20 @@ import tools.jackson.databind.json.JsonMapper;
 public class NoticeNormalizer {
 
     private final JsonMapper json;
+    private final VoEventFormat voEvent;
     private final List<NoticeFormat> formats;
 
     public NoticeNormalizer(JsonMapper json) {
         this.json = json;
+        this.voEvent = new VoEventFormat(json);
         this.formats = List.of(new GcnNoticeFormat(), new GravitationalWaveFormat());
     }
 
     /** @throws UnreadableNoticeException when the message cannot be turned into a notice */
     public NormalizedNotice normalize(RawNotice raw) {
+        if (voEvent.supports(raw.topic())) {
+            return voEvent.read(raw);
+        }
         JsonNode root = parse(raw.payload());
         return formats.stream()
                 .filter(format -> format.supports(raw.topic()))

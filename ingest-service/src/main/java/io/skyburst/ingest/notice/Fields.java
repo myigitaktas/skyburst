@@ -46,7 +46,10 @@ final class Fields {
 
     /** Times are always UTC, but some missions omit the zone or separate date and time with a space. */
     static Instant time(JsonNode node, String field) {
-        String text = text(node, field);
+        return time(text(node, field), field);
+    }
+
+    static Instant time(String text, String field) {
         if (text == null) {
             return null;
         }
@@ -68,6 +71,12 @@ final class Fields {
                 .max(Comparator.comparingDouble(entry -> entry.getValue().doubleValue()))
                 .map(Map.Entry::getKey)
                 .orElse(null);
+    }
+
+    static void requireOnSphere(double ra, double dec) {
+        if (ra < 0 || ra > 360 || dec < -90 || dec > 90) {
+            throw new UnreadableNoticeException("Position outside the sky: ra=" + ra + ", dec=" + dec);
+        }
     }
 
     static String sha256(String payload) {
