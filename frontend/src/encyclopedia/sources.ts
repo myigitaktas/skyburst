@@ -1,4 +1,4 @@
-import type { Source } from './article'
+import type { Source } from '../citations/citations'
 
 /** Sources used by more than one article. */
 export const gcnHistory: Source = {

@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import { allParagraphs, citedKeys } from '../article'
+import { citedKeys } from '../../citations/citations'
+import { allParagraphs } from '../article'
 import { articleAbout, articles } from '.'
 
 describe.each(articles.map((article) => [article.slug, article] as const))('%s', (_, article) => {
