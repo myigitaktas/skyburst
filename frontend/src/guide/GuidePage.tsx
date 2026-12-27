@@ -24,7 +24,7 @@ import {
 
 export function GuidePage() {
   return (
-    <div className="reading guide">
+    <div className="reading overview guide">
       <h2 className="page-title">What am I looking at?</h2>
       <p>
         Every now and then something in the universe flashes, collides or explodes. Observatories report it within

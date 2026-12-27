@@ -6,7 +6,7 @@ import { pictures } from './images'
 
 export function EncyclopediaPage() {
   return (
-    <div className="reading">
+    <div className="reading overview">
       <h2 className="page-title">Encyclopedia</h2>
       <p>
         What the events on the map are, how people discovered them and how they are observed. Every article has a short

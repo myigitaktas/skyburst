@@ -3,7 +3,7 @@ import { famousEvents } from './events'
 
 export function FamousEventsPage() {
   return (
-    <div className="reading">
+    <div className="reading overview">
       <h2 className="page-title">Famous events</h2>
       <p>
         Discoveries that changed astronomy, replayed step by step as the news came in. Unlike the simulated events on

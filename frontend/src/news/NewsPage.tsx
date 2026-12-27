@@ -6,7 +6,7 @@ const day = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'long', ye
 export function NewsPage() {
   const { data, error } = useResource(fetchNews, 0)
   return (
-    <div className="reading">
+    <div className="reading overview">
       <h2 className="page-title">Recent discoveries</h2>
       <p>
         What is new in astrophysics. The headlines are collected automatically from NASA and from ESO, the European

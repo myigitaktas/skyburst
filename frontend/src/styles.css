@@ -603,11 +603,22 @@ select {
   color: var(--text);
 }
 
-/* Guide */
-
-.guide {
-  max-width: 53.75rem;
+/* Pages with many entries use the whole width, but their running text keeps a readable line length. */
+.overview {
+  max-width: none;
 }
+
+.overview > p,
+.overview section > p,
+.famous > p {
+  max-width: 47.5rem;
+}
+
+.overview .article-cards {
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 20rem), 1fr));
+}
+
+/* Guide */
 
 .guide .panel {
   font-size: 0.9375rem;
@@ -625,7 +636,8 @@ select {
 
 .items {
   display: grid;
-  gap: 1.375rem;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 42rem), 1fr));
+  gap: 1.375rem 2.5rem;
 }
 
 .items > li {
@@ -787,7 +799,7 @@ select {
 /* Famous events */
 
 .famous {
-  max-width: 67.5rem;
+  max-width: 90rem;
 }
 
 .replay {
@@ -876,11 +888,13 @@ select {
 
 .news {
   display: grid;
-  gap: 1.375rem;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 26rem), 1fr));
+  gap: 1.75rem 2.5rem;
 }
 
 .news li {
   display: grid;
+  align-content: start;
   gap: 0.25rem;
 }
 
