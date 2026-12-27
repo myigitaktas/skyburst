@@ -8,7 +8,10 @@ export function NewsPage() {
   return (
     <div className="reading">
       <h2 className="page-title">Recent discoveries</h2>
-      <p>What astronomers have found lately. The headlines are collected automatically from NASA and ESO.</p>
+      <p>
+        What is new in astrophysics. The headlines are collected automatically from NASA and from ESO, the European
+        Southern Observatory.
+      </p>
       {error && <p className="error">{error}</p>}
       {data?.length === 0 && <p className="muted">No news yet. The first headlines arrive shortly after the start.</p>}
       <ul className="news">

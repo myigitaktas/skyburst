@@ -975,6 +975,12 @@ select {
   stroke-width: 9;
 }
 
+@media (max-width: 1250px) {
+  header p {
+    display: none;
+  }
+}
+
 @media (max-width: 1000px) {
   .live-layout {
     grid-template-columns: minmax(0, 1fr);
@@ -982,10 +988,6 @@ select {
 
   header {
     flex-wrap: wrap;
-  }
-
-  header p {
-    display: none;
   }
 
   nav {
