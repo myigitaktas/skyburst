@@ -95,6 +95,23 @@ services:
     depends_on:
       event-service: { condition: service_healthy }
 
+  # Sends the events to the public demo, see docs/deployment.md.
+  demo-publisher:
+    image: node:22-alpine
+    profiles: [demo]
+    command: node /scripts/publish-snapshot.mjs
+    init: true
+    environment:
+      DEMO_REPOSITORY: ${DEMO_REPOSITORY:-myigitaktas/skyburst}
+      DEMO_GITHUB_TOKEN: ${DEMO_GITHUB_TOKEN:-}
+    volumes: ["./frontend/scripts:/scripts:ro"]
+    user: node
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    depends_on:
+      frontend: { condition: service_started }
+
   prometheus:
     image: prom/prometheus:v3.8.0
     profiles: [monitoring]

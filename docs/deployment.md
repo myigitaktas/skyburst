@@ -12,7 +12,22 @@ involved.
 Import the repository at [Vercel](https://vercel.com), set the root directory to `frontend` and deploy it.
 `frontend/vercel.json` contains all other settings. Every push to `main` then updates the demo.
 
-To show newer events, start Skyburst with real notices, save them and commit the changed file:
+### Send newer events to the demo
+
+A Skyburst that runs with real notices can update the demo every hour. NASA asks not to connect for a short time again and
+again, so the events come from an instance that stays connected while it runs. `demo-publisher` stores a copy of the last month in
+a GitHub release, and `frontend/api/snapshot.mjs` passes it on to visitors. While that computer is off, the demo keeps the last
+copy and says when it was made.
+
+Create a [fine-grained token](https://github.com/settings/personal-access-tokens/new) that can access only this repository, with
+the permission *Contents: Read and write*. Add it to `.env` and start Skyburst again:
+
+```
+COMPOSE_PROFILES=demo
+DEMO_GITHUB_TOKEN=
+```
+
+The copy built into the demo is shown when the release cannot be reached. This command replaces it:
 
 ```sh
 docker run --rm --network skyburst_default -v ./frontend:/frontend node:22-alpine \
