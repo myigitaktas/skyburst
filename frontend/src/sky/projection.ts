@@ -38,6 +38,20 @@ export const MAP_HEIGHT = 510
 /** The projection of the sky map. Anything drawn on top of the map has to use it as well. */
 export const mapProjection = skyProjection(MAP_WIDTH, MAP_HEIGHT, 6)
 
+export interface View {
+  x: number
+  y: number
+  width: number
+  height: number
+}
+
+/** The part of the map around a position, in the proportions of the whole map. */
+export function viewAround(position: [ra: number, dec: number], width: number): View {
+  const [x, y] = mapProjection(position) ?? [MAP_WIDTH / 2, MAP_HEIGHT / 2]
+  const height = (width * MAP_HEIGHT) / MAP_WIDTH
+  return { x: x - width / 2, y: y - height / 2, width, height }
+}
+
 /** Converts a galactic longitude on the plane of the Milky Way to right ascension and declination. */
 export function galacticPlane(longitude: number): [number, number] {
   const poleRa = 192.85948

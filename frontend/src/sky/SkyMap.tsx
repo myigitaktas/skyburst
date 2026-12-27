@@ -1,8 +1,8 @@
 import { geoCircle, geoGraticule, geoPath } from 'd3-geo'
-import { useMemo, useState, type ReactNode } from 'react'
+import { useMemo, useState, type CSSProperties, type ReactNode } from 'react'
 import type { Messenger, SkyEvent, Watch } from '../api'
 import { MESSENGERS, eventTitle } from '../format'
-import { MAP_HEIGHT, MAP_WIDTH, galacticPlane, mapProjection } from './projection'
+import { MAP_HEIGHT, MAP_WIDTH, galacticPlane, mapProjection, type View } from './projection'
 
 const path = geoPath(mapProjection)
 
@@ -76,9 +76,13 @@ export function SkyMap(props: Props) {
   )
 }
 
+const WHOLE_MAP: View = { x: 0, y: 0, width: MAP_WIDTH, height: MAP_HEIGHT }
+
 interface ChartProps extends Props {
-  /** The part of the map to show, as an SVG view box. The whole map if left out. */
-  view?: string
+  /** The part of the map to show. The whole map if left out. */
+  view?: View
+  /** Names every event, not only the selected one. */
+  showNames?: boolean
 }
 
 /** The map without its legend. */
@@ -88,15 +92,28 @@ export function SkyChart({
   selectedId,
   onSelect,
   children,
-  view = `0 0 ${MAP_WIDTH} ${MAP_HEIGHT}`,
+  view = WHOLE_MAP,
+  showNames = false,
 }: ChartProps) {
   const [hoveredId, setHoveredId] = useState<string | null>(null)
   // Oldest first, so that the newest event is drawn on top.
   const placed = useMemo(() => events.flatMap(place).reverse(), [events])
-  const labelled = placed.filter(({ event }) => event.id === hoveredId || event.id === selectedId)
+  const labelled = placed
+    .filter(({ event }) => showNames || event.id === hoveredId || event.id === selectedId)
+    .sort((one, other) => one.y - other.y)
+  // Markers grow a little when the map is enlarged, but far less than the map itself.
+  const enlarged = view.width / MAP_WIDTH
+  const scale = Math.min(1, 1.4 * enlarged ** 0.8)
+  const middle = view.x + view.width / 2
 
   return (
-    <svg className="sky-chart" viewBox={view} role="group" aria-label="Map of the sky with recent events">
+    <svg
+      className="sky-chart"
+      viewBox={`${view.x} ${view.y} ${view.width} ${view.height}`}
+      style={{ '--scale': scale, '--enlarged': enlarged } as CSSProperties}
+      role="group"
+      aria-label="Map of the sky with recent events"
+    >
       <path className="sky" d={outline} />
       <path className="milky-way" d={milkyWay} />
       <path className="grid" d={grid} />
@@ -135,12 +152,12 @@ export function SkyChart({
           style={{ color: MESSENGERS[event.messenger].color }}
         >
           {region && <path className="region" d={region} />}
-          <path className="marker" d={MARKERS[event.messenger]} transform={`translate(${x},${y})`} />
+          <path className="marker" d={MARKERS[event.messenger]} transform={`translate(${x},${y}) scale(${scale})`} />
           <circle
             className="hit-area"
             cx={x}
             cy={y}
-            r={14}
+            r={14 * scale}
             role="button"
             tabIndex={0}
             aria-label={`${event.mission} ${eventTitle(event)}`}
@@ -159,13 +176,14 @@ export function SkyChart({
         </g>
       ))}
 
-      {labelled.map(({ event, x, y }) => (
+      {labelled.map(({ event, x, y }, index) => (
         <text
           key={event.id}
-          className="event-label"
-          x={x + (x > MAP_WIDTH / 2 ? -14 : 14)}
-          y={y - 10}
-          textAnchor={x > MAP_WIDTH / 2 ? 'end' : 'start'}
+          className={showNames ? 'event-label' : 'event-label single'}
+          x={x + (x > middle ? -14 : 14) * scale}
+          // The topmost name goes above its marker and the others below, so that neighbours do not overlap.
+          y={y + (index > 0 ? 20 : -10) * scale}
+          textAnchor={x > middle ? 'end' : 'start'}
         >
           {event.mission} · {eventTitle(event)}
         </text>

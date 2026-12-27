@@ -2,7 +2,7 @@ import { geoPath } from 'd3-geo'
 import { createContext, useContext, type ReactNode } from 'react'
 import type { SkyEvent } from '../api'
 import { SkyChart } from '../sky/SkyMap'
-import { MAP_HEIGHT, MAP_WIDTH, mapProjection } from '../sky/projection'
+import { MAP_WIDTH, mapProjection, viewAround } from '../sky/projection'
 import { exampleWatch } from './examples'
 
 type SkyPosition = [ra: number, dec: number]
@@ -25,8 +25,6 @@ interface Props {
 
 /** A part of the real map with something pointed out. The text next to it says the same, so it is hidden from readers. */
 export function MapPicture({ events = [], watches = false, around, width = MAP_WIDTH, highlight, children }: Props) {
-  const height = (width * MAP_HEIGHT) / MAP_WIDTH
-  const [x, y] = (around && mapProjection(around)) ?? [MAP_WIDTH / 2, MAP_HEIGHT / 2]
   return (
     <div className={`map-picture ${highlight ? `highlight-${highlight}` : ''}`} inert>
       <SkyChart
@@ -34,7 +32,7 @@ export function MapPicture({ events = [], watches = false, around, width = MAP_W
         watches={watches ? [exampleWatch] : []}
         selectedId={null}
         onSelect={() => undefined}
-        view={`${x - width / 2} ${y - height / 2} ${width} ${height}`}
+        view={around && viewAround(around, width)}
       >
         <VisibleWidth value={width}>{children}</VisibleWidth>
       </SkyChart>
