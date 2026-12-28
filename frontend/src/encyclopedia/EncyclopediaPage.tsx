@@ -1,6 +1,6 @@
 import { Link } from 'react-router'
 import type { Article } from './article'
-import { eventArticles } from './articles'
+import { eventArticles, starArticles } from './articles'
 import { fromDetectorToMap } from './articles/fromDetectorToMap'
 import { pictures } from './images'
 
@@ -9,12 +9,18 @@ export function EncyclopediaPage() {
     <div className="reading overview">
       <h2 className="page-title">Encyclopedia</h2>
       <p>
-        What the events on the map are, how people discovered them and how they are observed. Every article has a short
+        What the events on the map are, how they are observed, and what the stars behind them are like. Every article has a short
         version and a detailed one, with sources.
       </p>
       <h3>Kinds of events</h3>
       <ul className="article-cards">
         {eventArticles.map((article) => (
+          <ArticleCard key={article.slug} article={article} />
+        ))}
+      </ul>
+      <h3>Stars and what they leave behind</h3>
+      <ul className="article-cards">
+        {starArticles.map((article) => (
           <ArticleCard key={article.slug} article={article} />
         ))}
       </ul>

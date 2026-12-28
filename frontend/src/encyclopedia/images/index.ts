@@ -1,8 +1,12 @@
+import blackHoles from './black-holes.jpg'
 import fastRadioBursts from './fast-radio-bursts.jpg'
 import fromDetectorToMap from './from-detector-to-map.jpg'
 import gammaRayBursts from './gamma-ray-bursts.jpg'
 import gravitationalWaves from './gravitational-waves.jpg'
 import highEnergyNeutrinos from './high-energy-neutrinos.jpg'
+import neutronStars from './neutron-stars.jpg'
+import redDwarfs from './red-dwarfs.jpg'
+import stars from './stars.jpg'
 import supernovaNeutrinos from './supernova-neutrinos.jpg'
 import xrayTransients from './x-ray-transients.jpg'
 
@@ -64,6 +68,35 @@ export const pictures: Record<string, Picture> = {
       "One of many possible causes, in an artist's view: a black hole has torn a star apart, and the hot gas forms a disk around it.",
     credit: 'NASA/JPL-Caltech',
     page: original('PIA25440'),
+  },
+  stars: {
+    file: stars,
+    description: 'Hundreds of bright white, blue and orange stars in front of bluish and brown clouds of gas.',
+    caption: 'The star cluster Trumpler 14, seen by the Hubble Space Telescope. It contains some of the brightest stars of the Milky Way.',
+    credit: 'NASA/STScI',
+    page: original('PIA20468'),
+  },
+  'red-dwarfs': {
+    file: redDwarfs,
+    description: 'A red star with dark spots and glowing arcs, and a small planet that loses a trail of gas.',
+    caption: "A restless red dwarf and an invented planet, in an artist's view. Flares can strip away the air of such a planet.",
+    credit: 'NASA/ESA/STScI/G. Bacon',
+    page: original('PIA21473'),
+  },
+  'neutron-stars': {
+    file: neutronStars,
+    description: 'Blue and orange wisps of gas around two bright stars near the centre.',
+    caption:
+      'The centre of the Crab Nebula, seen by the Hubble Space Telescope. The right one of the two bright stars in the middle is a neutron star that spins 30 times a second.',
+    credit: 'NASA and ESA, acknowledgment: J. Hester (ASU) and M. Weisskopf (NASA/MSFC)',
+    page: original('GSFC_20171208_Archive_e000273'),
+  },
+  'black-holes': {
+    file: blackHoles,
+    description: 'A small dark hole in a bright disk of gas, with a long violet jet and a large orange star behind it.',
+    caption: "A black hole with a disk of hot gas and a jet, in an artist's view.",
+    credit: 'NASA/JPL-Caltech',
+    page: original('PIA22085'),
   },
   'from-detector-to-map': {
     file: fromDetectorToMap,

@@ -15,7 +15,7 @@ You can
 - learn to read the map in a guide that points at each of its parts,
 - replay famous discoveries step by step, with the published times and positions,
 - build a star with planets and watch which of them survive its life,
-- read about each kind of event in an encyclopedia with sources,
+- read about each kind of event, and about the stars behind them, in an encyclopedia with sources,
 - follow recent discoveries in the news of NASA and ESO.
 
 ## Run it

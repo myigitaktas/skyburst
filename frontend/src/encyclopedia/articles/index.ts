@@ -1,10 +1,14 @@
 import type { SkyEvent } from '../../api'
 import type { Article } from '../article'
+import { blackHoles } from './blackHoles'
 import { fastRadioBursts } from './fastRadioBursts'
 import { fromDetectorToMap } from './fromDetectorToMap'
 import { gammaRayBursts } from './gammaRayBursts'
 import { gravitationalWaves } from './gravitationalWaves'
 import { highEnergyNeutrinos } from './highEnergyNeutrinos'
+import { neutronStars } from './neutronStars'
+import { redDwarfs } from './redDwarfs'
+import { stars } from './stars'
 import { supernovaNeutrinos } from './supernovaNeutrinos'
 import { xrayTransients } from './xrayTransients'
 
@@ -17,7 +21,9 @@ export const eventArticles: Article[] = [
   xrayTransients,
 ]
 
-export const articles: Article[] = [...eventArticles, fromDetectorToMap]
+export const starArticles: Article[] = [stars, redDwarfs, neutronStars, blackHoles]
+
+export const articles: Article[] = [...eventArticles, ...starArticles, fromDetectorToMap]
 
 /** What each observatory mostly reports. Observatories that are not listed report gamma-ray bursts. */
 const BY_MISSION: Record<string, Article> = {
