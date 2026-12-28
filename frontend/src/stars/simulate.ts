@@ -1,4 +1,4 @@
-import { EARTH_DISTANCE_IN_SUN_RADII, habitableSunlight, sunlight } from './physics'
+import { EARTH_DISTANCE_IN_SUN_RADII, habitableSunlight, orbitalPeriod, sunlight } from './physics'
 import { FIELDS, PLANET_TYPES, escapeSpeed, planetRadius, type Planet } from './planet'
 import { starLife, type Collapse, type PhaseKind, type StarLife, type StarState } from './starLife'
 
@@ -17,6 +17,8 @@ export interface PlanetState {
   /** The end the planet has met by now. Null as long as it is still there. */
   gone: 'swallowed' | 'destroyed' | 'thrown-out' | null
   orbit: Orbit
+  /** How far it has moved, counted in orbits at its original pace per whole timeline. Wider orbits are slower. */
+  turned: number
   /** Starlight compared with the Earth today. */
   sunlight: number
   /** In kelvin. For gas planets at the cloud tops. */
@@ -162,12 +164,15 @@ function follow(
   let hasWater = planet.type === 'ocean' || planet.type === 'ice'
   let burned = false
   let wetYears = 0
+  let turned = 0
+  let pace = 0
   let before: PlanetState | undefined
 
   stars.forEach((star, index) => {
     const tell = (text: string) => happened.push({ progress: index / stars.length, age: star.age, text, planet: planet.name })
+    turned += pace / stars.length
     if (gone !== null && before) {
-      states.push(gone === 'thrown-out' ? { ...before, sunlight: 0, temperature: type.innerHeat, airStress: 0 } : before)
+      states.push(gone === 'thrown-out' ? { ...before, turned, sunlight: 0, temperature: type.innerHeat, airStress: 0 } : before)
       return
     }
 
@@ -177,6 +182,7 @@ function follow(
     const justCollapsed = isRemnant(star.phase) && !isRemnant(stars[index - 1]?.phase ?? 'stable')
     if (justCollapsed && star.phase !== 'white-dwarf') {
       const distance = (planet.distance * starMass) / life.finalMass
+      orbit = { distance, eccentricity: 0 }
       const blast = life.explodes ? blastStrength(planet, distance) : 0
       if (blast >= 1) {
         gone = 'destroyed'
@@ -198,6 +204,9 @@ function follow(
       gone = 'swallowed'
       tell(index === 0 ? 'Inside the star from the beginning' : 'Swallowed by the star')
     }
+
+    // A planet that is thrown out keeps the speed it had.
+    if (!gone) pace = orbitalPeriod(starMass, planet.distance) / orbitalPeriod(star.mass, orbit.distance)
 
     const light = gone === 'thrown-out' ? 0 : sunlight(star.luminosity, orbit.distance)
     const airStress = (light * harshness(star)) / limit
@@ -231,7 +240,7 @@ function follow(
       if (surface === 'molten' || surface === 'core') burned = true
     }
 
-    before = { gone, orbit, sunlight: light, temperature, surface, hasAir, airStress }
+    before = { gone, orbit, turned, sunlight: light, temperature, surface, hasAir, airStress }
     states.push(before)
   })
 

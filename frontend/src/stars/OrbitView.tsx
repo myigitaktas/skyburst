@@ -1,4 +1,5 @@
 import { EARTH_DISTANCE_IN_SUN_RADII, habitableZone } from './physics'
+import { direction, orbitPoint, planetPosition } from './motion'
 import { PLANET_TYPES, planetRadius } from './planet'
 import type { Orbit, PlanetStory, Simulation } from './simulate'
 import { PHASES, SURFACES } from './format'
@@ -25,6 +26,7 @@ export function OrbitView({ simulation, step, moving }: Props) {
   const length = (distance: number) => scale * squeeze(distance)
   const progress = step / stars.length
   const sinceEnd = Math.max(0, (progress - end) / (1 - end))
+  const endStep = Math.round(end * stars.length)
 
   const isHole = star.phase === 'black-hole'
   const radius = Math.max(length(star.radius / EARTH_DISTANCE_IN_SUN_RADII), isHole ? 6 : 3)
@@ -41,9 +43,10 @@ export function OrbitView({ simulation, step, moving }: Props) {
       {zone && zone.outer > SQUEEZE_FROM / 10 && (
         <path className="habitable" d={ring(Math.min(length(zone.inner), 2 * HALF), Math.min(length(zone.outer), 2 * HALF))} />
       )}
-      {planets.map(({ planet, states }) => {
+      {planets.map((story) => {
+        const { planet, states } = story
         const state = states[step]
-        return state && !state.gone ? <path key={planet.id} className="orbit" d={ellipse(state.orbit, length)} /> : null
+        return state && !state.gone ? <path key={planet.id} className="orbit" d={orbitPath(state.orbit, direction(story, moving ? endStep : 0), length)} /> : null
       })}
       {star.temperature !== null && <circle r={radius * 1.25 + 4} fill={color} opacity={0.18} />}
       <circle r={radius} className={isHole ? 'hole' : undefined} fill={isHole ? undefined : color} />
@@ -55,9 +58,8 @@ export function OrbitView({ simulation, step, moving }: Props) {
           key={story.planet.id}
           story={story}
           step={step}
-          turned={moving ? progress : 0}
-          turnedAtEnd={moving ? end : 0}
-          sinceEnd={sinceEnd}
+          endStep={endStep}
+          moving={moving}
           length={length}
         />
       ))}
@@ -77,28 +79,18 @@ function farthest({ stars, planets }: Simulation): number {
 interface DotProps {
   story: PlanetStory
   step: number
-  /** Part of the timeline that has passed, which moves the planet along its orbit. */
-  turned: number
-  turnedAtEnd: number
-  sinceEnd: number
+  /** When the star dies. */
+  endStep: number
+  moving: boolean
   length: (distance: number) => number
 }
 
-function PlanetDot({ story: { planet, states }, step, turned, turnedAtEnd, sinceEnd, length }: DotProps) {
+function PlanetDot({ story, step, endStep, moving, length }: DotProps) {
+  const { planet, states } = story
   const state = states[step]
   if (!state || state.gone === 'swallowed' || state.gone === 'destroyed') return null
 
-  // Inner planets move faster. Their true speeds differ too much to be shown.
-  const turns = Math.min(30, 12 / Math.sqrt(planet.distance))
-  const angleAt = (part: number) => 2 * Math.PI * (part * turns + planet.id * 0.382)
-  let [x, y] = place(state.orbit, angleAt(turned), length)
-  if (state.gone === 'thrown-out') {
-    // Leaves in the direction in which it was moving when the star exploded.
-    const angle = angleAt(turnedAtEnd)
-    const start = place({ distance: state.orbit.distance, eccentricity: 0 }, angle, length)
-    x = start[0] - Math.sin(angle) * sinceEnd * 700
-    y = start[1] - Math.cos(angle) * sinceEnd * 700
-  }
+  const [x, y] = planetPosition(story, moving ? step : 0, moving ? endStep : 0, state, length)
   const size = Math.min(9, 3.5 + 1.6 * Math.log1p(planetRadius(planet)))
   const color = state.surface === 'molten' ? '#ff5a2a' : state.surface === 'dry' || state.surface === 'core' ? '#8d8a88' : PLANET_TYPES[planet.type].color
   return (
@@ -112,30 +104,10 @@ function PlanetDot({ story: { planet, states }, step, turned, turnedAtEnd, since
   )
 }
 
-type Point = [x: number, y: number]
-
-/** Position on an orbit with the star in one focus. The angle grows evenly with time. */
-function place({ distance, eccentricity: e }: Orbit, angle: number, length: (distance: number) => number): Point {
-  const mean = angle % (2 * Math.PI)
-  let eccentric = e > 0.8 ? Math.PI : mean
-  for (let round = 0; round < 12; round++) {
-    eccentric -= (eccentric - e * Math.sin(eccentric) - mean) / (1 - e * Math.cos(eccentric))
-  }
-  const x = Math.cos(eccentric) - e
-  const y = Math.sqrt(1 - e * e) * Math.sin(eccentric)
-  const direction = Math.atan2(y, x)
-  const r = length(distance * Math.hypot(x, y))
-  return [r * Math.cos(direction), -r * Math.sin(direction)]
-}
-
-function ellipse({ distance, eccentricity: e }: Orbit, length: (distance: number) => number): string {
-  if (e === 0) return circle(length(distance))
-  const points = Array.from({ length: 120 }, (_, index) => {
-    const angle = (2 * Math.PI * index) / 120
-    const r = length((distance * (1 - e * e)) / (1 + e * Math.cos(angle)))
-    return `${(r * Math.cos(angle)).toFixed(1)},${(-r * Math.sin(angle)).toFixed(1)}`
-  })
-  return `M${points.join('L')}Z`
+function orbitPath(orbit: Orbit, nearest: number, length: (distance: number) => number): string {
+  if (orbit.eccentricity === 0) return circle(length(orbit.distance))
+  const points = Array.from({ length: 120 }, (_, index) => orbitPoint(orbit, (2 * Math.PI * index) / 120, nearest, length))
+  return `M${points.map(([x, y]) => `${x.toFixed(1)},${y.toFixed(1)}`).join('L')}Z`
 }
 
 const circle = (r: number) => `M${r},0A${r},${r},0,1,0,${-r},0A${r},${r},0,1,0,${r},0Z`
