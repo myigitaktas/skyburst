@@ -4,7 +4,9 @@ Stars explode, neutron stars collide, and within seconds observatories tell each
 alerts through the [General Coordinates Network](https://gcn.nasa.gov) (GCN). Skyburst listens to them, follows each
 event as its position gets refined, and shows everything on a live map of the sky.
 
-![Skyburst showing a simulated gamma-ray burst](docs/skyburst.png)
+**[Open the demo](https://skyburst-eta.vercel.app)**, which shows real events that were saved from a running Skyburst.
+
+![The live sky with real events of one month, the event list and the details of a gamma-ray burst](docs/screenshots/live-sky.png)
 
 You can
 
@@ -17,6 +19,13 @@ You can
 - build a star with planets and watch which of them survive its life,
 - read about each kind of event, and about the stars behind them, in an encyclopedia with sources,
 - follow recent discoveries in the news of NASA and ESO.
+
+| | |
+| --- | --- |
+| ![A red giant with its planets and a list of what happens to them](docs/screenshots/star-simulator.png) | ![The collision of two neutron stars, replayed step by step on the map](docs/screenshots/famous-events.png) |
+| **Star simulator:** give a star a mass and up to five planets, and follow them through its whole life | **Famous events:** five discoveries, replayed with the published times and positions |
+| ![Articles about kinds of events and about stars](docs/screenshots/encyclopedia.jpg) | ![Arrows that explain the parts of the map](docs/screenshots/guide.png) |
+| **Encyclopedia:** eleven articles, each in a short and a detailed version | **What am I looking at?** A guide to the map |
 
 ## Run it
 
@@ -83,7 +92,8 @@ check the frontend. API documentation is at <http://localhost:8080/swagger-ui.ht
 
 The pictures in the encyclopedia come from the [NASA Image and Video Library](https://images.nasa.gov) and are used
 under NASA's [media guidelines](https://www.nasa.gov/nasa-brand-center/images-and-media/). They were cropped and scaled
-down. Each one is credited on its page. 
+down. Each one is credited on its page.
+
 Headlines and summaries come from the public feeds of NASA and [ESO](https://www.eso.org). The texts of ESO are licensed
 under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Neither organisation endorses this project.
 
@@ -93,5 +103,6 @@ under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Neither organis
 - Gravitational-wave events have no position here, because it exists only in such a map.
 - "Possibly related" means compatible, not proven. The chance of a coincidence is not calculated.
 - Visitors are told apart by a random identifier in their browser. There are no accounts.
+- The star simulator gives simplified estimates. Its page explains the formulas and what they leave out.
 
 Skyburst is an independent project and is not affiliated with NASA.
