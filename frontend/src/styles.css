@@ -922,6 +922,228 @@ select {
   }
 }
 
+/* Star simulator */
+
+.star-page {
+  max-width: 76rem;
+}
+
+.star-page > p,
+.star-page > section > p {
+  max-width: 47.5rem;
+}
+
+.star-page .version-switch {
+  max-width: 100%;
+  flex-wrap: wrap;
+}
+
+.star-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+  gap: 1.25rem;
+  align-items: start;
+}
+
+.star-layout > div {
+  display: grid;
+  gap: 0.75rem;
+}
+
+.orbits {
+  display: block;
+  width: 100%;
+  max-height: calc(100vh - 3rem);
+  border-radius: 0.625rem;
+  background: #070b17;
+}
+
+.orbits .orbit {
+  fill: none;
+  stroke: #465274;
+}
+
+.orbits .habitable {
+  fill: var(--neutrino);
+  fill-rule: evenodd;
+  opacity: 0.2;
+}
+
+.orbits .hole {
+  fill: #000;
+  stroke: var(--electromagnetic);
+  stroke-width: 2.5;
+}
+
+.orbits .blast {
+  fill: none;
+  stroke: #ffd69e;
+  stroke-width: 14;
+}
+
+.orbits text {
+  fill: var(--text);
+  font-size: 13px;
+  stroke: #070b17;
+  stroke-width: 0.25em;
+  paint-order: stroke;
+}
+
+.zone-key {
+  display: inline-block;
+  width: 0.875rem;
+  height: 0.875rem;
+  margin: 0 0.25rem 0 0.5rem;
+  border-radius: 0.1875rem;
+  background: var(--neutrino);
+  opacity: 0.5;
+  vertical-align: -0.125rem;
+}
+
+.star-page input[type="range"] {
+  padding: 0;
+  border: 0;
+  background: none;
+  accent-color: var(--link);
+}
+
+.slider {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 0 0.75rem;
+  max-width: 47.5rem;
+  font-size: 0.9375rem;
+}
+
+.slider output {
+  text-align: right;
+}
+
+.slider input {
+  grid-column: 1 / -1;
+}
+
+.slider label,
+.collapse,
+.planet-settings > label {
+  color: var(--muted);
+  font-size: 0.875rem;
+}
+
+.timeline > p:first-child {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0 0.75rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.phases {
+  display: flex;
+  gap: 2px;
+}
+
+.phases span {
+  flex-basis: 0;
+  height: 0.25rem;
+  background: var(--line);
+}
+
+.phases .current {
+  background: var(--link);
+}
+
+.star-facts {
+  grid-template-columns: repeat(auto-fill, minmax(6.5rem, 1fr));
+  line-height: 1.4;
+}
+
+.star-layout h3 {
+  margin: 0 0 0.5rem;
+}
+
+/* Part of the last visible line shows that the list goes on. */
+.moments {
+  position: relative;
+  max-height: 16rem;
+  overflow-y: auto;
+}
+
+.moments button {
+  display: block;
+}
+
+.moments button:focus-visible {
+  outline-offset: -2px;
+}
+
+.moments .when {
+  display: block;
+}
+
+.planet-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 21rem), 1fr));
+  gap: 0.875rem;
+  align-items: start;
+}
+
+.planet-card {
+  font-size: 0.9375rem;
+  line-height: 1.45;
+}
+
+.planet-card h4 {
+  margin: 0;
+  font-size: 1.0625rem;
+  overflow-wrap: anywhere;
+}
+
+.planet-card dl {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.planet-color {
+  display: inline-block;
+  width: 0.75rem;
+  height: 0.75rem;
+  margin-right: 0.5rem;
+  border-radius: 50%;
+}
+
+.fate {
+  color: var(--warning);
+}
+
+.fate.survives {
+  color: #5fd38d;
+}
+
+.planet-card summary {
+  color: var(--link);
+  cursor: pointer;
+}
+
+.planet-settings {
+  display: grid;
+  gap: 0.625rem;
+  padding-top: 0.625rem;
+}
+
+.clock-result {
+  font-size: 1.25rem;
+}
+
+@media (max-width: 50em) {
+  .star-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .orbits text {
+    font-size: 18px;
+  }
+}
+
 /* News */
 
 .news {

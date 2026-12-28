@@ -8,6 +8,7 @@ import { FamousEventsPage } from './famous/FamousEventsPage'
 import { GuidePage } from './guide/GuidePage'
 import { LivePage } from './live/LivePage'
 import { NewsPage } from './news/NewsPage'
+import { StarPage } from './stars/StarPage'
 
 export function App() {
   return (
@@ -18,6 +19,7 @@ export function App() {
         <Route path="famous-events" element={<FamousEventsPage />} />
         <Route path="famous-events/:slug" element={<FamousEventPage />} />
         <Route path="discoveries" element={<NewsPage />} />
+        <Route path="star-simulator" element={<StarPage />} />
         <Route path="encyclopedia" element={<EncyclopediaPage />} />
         <Route path="encyclopedia/:slug" element={<ArticlePage />} />
         {DEMO && <Route path="notices/:eventId/:revisionId" element={<NoticePage />} />}
@@ -40,6 +42,7 @@ function Layout() {
           <NavLink to="/guide">What am I looking at?</NavLink>
           <NavLink to="/famous-events">Famous events</NavLink>
           <NavLink to="/discoveries">Recent discoveries</NavLink>
+          <NavLink to="/star-simulator">Star simulator</NavLink>
           <NavLink to="/encyclopedia">Encyclopedia</NavLink>
         </nav>
       </header>
