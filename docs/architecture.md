@@ -42,6 +42,10 @@ kind stay in the database after switching, but are left out of every list.
 GCN sends every second and passes on a sign of life once a minute. The page can then tell a quiet sky from a broken
 connection.
 
+**The star simulator needs no server.** It calculates a whole life in advance, in a few milliseconds, whenever the visitor
+changes the star or a planet. Playing and jumping only choose a moment from that result. The formulas are kept apart from the
+page in `physics.ts`, `starLife.ts` and `simulate.ts`, and tests compare them with the real Solar System.
+
 **No Kubernetes, no NoSQL.** GCN sends a few hundred notices a day. Two services and one relational database handle that with a lot of
 room.
 
