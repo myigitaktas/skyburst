@@ -37,3 +37,42 @@ export const icecubeMission: Source = {
   publisher: 'NASA Goddard Space Flight Center',
   url: 'https://gcn.nasa.gov/missions/icecube',
 }
+
+export const skPhysics: Source = {
+  authors: 'Super-Kamiokande Collaboration',
+  title: 'Physics',
+  publisher: 'Institute for Cosmic Ray Research, University of Tokyo',
+  url: 'https://www-sk.icrr.u-tokyo.ac.jp/en/sk/about/research/',
+}
+
+export const nasaStars: Source = {
+  authors: 'NASA',
+  title: 'Stars',
+  publisher: 'NASA Science',
+  year: 2026,
+  url: 'https://science.nasa.gov/universe/stars/',
+}
+
+export const nasaStarTypes: Source = {
+  authors: 'NASA',
+  title: 'Stars: Types',
+  publisher: 'NASA Science',
+  year: 2026,
+  url: 'https://science.nasa.gov/universe/stars/types/',
+}
+
+export const nasaBlackHoleTypes: Source = {
+  authors: 'NASA',
+  title: 'Black Holes: Types',
+  publisher: 'NASA Science',
+  year: 2026,
+  url: 'https://science.nasa.gov/universe/black-holes/types/',
+}
+
+export const imagineNeutronStars: Source = {
+  authors: 'Imagine the Universe!',
+  title: 'Neutron Stars, Pulsars, and Magnetars',
+  publisher: 'NASA Goddard Space Flight Center',
+  year: 2017,
+  url: 'https://imagine.gsfc.nasa.gov/science/objects/neutron_stars1.html',
+}

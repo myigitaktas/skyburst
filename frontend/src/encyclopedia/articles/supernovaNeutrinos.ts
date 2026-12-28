@@ -1,4 +1,5 @@
 import type { Article } from '../article'
+import { skPhysics } from '../sources'
 
 export const supernovaNeutrinos: Article = {
   slug: 'supernova-neutrinos',
@@ -32,13 +33,9 @@ export const supernovaNeutrinos: Article = {
   ],
   inSkyburst:
     'Alerts come from Super-Kamiokande and SNEWS. A real one would be a sensation, so the supernova you may see here is part of the simulation and marked as such. Test notices are hidden unless you ask for them.',
+  accessed: '26 December 2026',
   sources: {
-    'sk-physics': {
-      authors: 'Super-Kamiokande Collaboration',
-      title: 'Physics',
-      publisher: 'Institute for Cosmic Ray Research, University of Tokyo',
-      url: 'https://www-sk.icrr.u-tokyo.ac.jp/en/sk/about/research/',
-    },
+    'sk-physics': skPhysics,
     'sk-overview': {
       authors: 'Super-Kamiokande Collaboration',
       title: 'Overview',

@@ -33,6 +33,7 @@ export const gravitationalWaves: Article = {
   ],
   inSkyburst:
     'These events are blue diamonds in the list, but they are not on the map. Their location is published as a detailed probability map that Skyburst does not evaluate yet.',
+  accessed: '26 December 2026',
   sources: {
     'ligo-what': {
       authors: 'LIGO Laboratory',

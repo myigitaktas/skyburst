@@ -13,6 +13,10 @@ export interface Article {
   detailed: Section[]
   /** How this topic appears on the live page. */
   inSkyburst: string
+  /** The star simulator shows this topic, so the article links to it. */
+  simulator?: boolean
+  /** The day on which the sources were last read. */
+  accessed: string
   sources: Record<string, Source>
 }
 

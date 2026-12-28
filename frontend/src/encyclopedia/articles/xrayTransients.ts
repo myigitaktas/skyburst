@@ -32,6 +32,7 @@ export const xrayTransients: Article = {
   ],
   inSkyburst:
     'MAXI and Einstein Probe report these events. A new source sometimes turns out to be a false alarm or an old acquaintance, and the notice is then withdrawn. The simulation includes such a case.',
+  accessed: '26 December 2026',
   sources: {
     'nicer-2019': {
       authors: 'NASA',

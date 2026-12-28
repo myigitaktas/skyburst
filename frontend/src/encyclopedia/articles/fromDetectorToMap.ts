@@ -33,6 +33,7 @@ export const fromDetectorToMap: Article = {
   ],
   inSkyburst:
     'If events are marked “Simulated”, Skyburst is currently not connected to NASA. It then plays invented notices that use the same formats and take the same route through the system.',
+  accessed: '26 December 2026',
   sources: {
     'gcn-about': {
       authors: 'NASA General Coordinates Network',

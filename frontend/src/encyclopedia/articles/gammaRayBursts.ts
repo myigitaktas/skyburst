@@ -33,6 +33,7 @@ export const gammaRayBursts: Article = {
   ],
   inSkyburst:
     'Fermi and Swift report these events. Watch the shaded circle of a Fermi event: it usually starts large or is missing, and shrinks with each new notice.',
+  accessed: '26 December 2026',
   sources: {
     'nasa-50': grbFiftyYears,
     'grb-history': {

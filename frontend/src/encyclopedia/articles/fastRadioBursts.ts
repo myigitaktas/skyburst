@@ -32,6 +32,7 @@ export const fastRadioBursts: Article = {
   ],
   inSkyburst:
     'CHIME and DSA-110 report these events. They use the same orange circle as gamma-ray and X-ray events, because radio waves are also a form of light.',
+  accessed: '26 December 2026',
   sources: {
     bailes: {
       authors: 'M. Bailes',

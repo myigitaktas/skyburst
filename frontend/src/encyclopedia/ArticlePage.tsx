@@ -57,7 +57,12 @@ function ArticleView({ article }: { article: Article }) {
         ))}
       <h3>On this website</h3>
       <CitedText paragraphs={[article.inSkyburst]} numbers={numbers} />
-      <SourceList sources={article.sources} numbers={numbers} accessed="26 December 2026" />
+      {article.simulator && (
+        <p>
+          <Link to="/star-simulator">Open the star simulator</Link>
+        </p>
+      )}
+      <SourceList sources={article.sources} numbers={numbers} accessed={article.accessed} />
     </article>
   )
 }

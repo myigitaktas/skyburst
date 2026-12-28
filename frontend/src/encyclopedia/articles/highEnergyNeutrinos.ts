@@ -33,6 +33,7 @@ export const highEnergyNeutrinos: Article = {
   ],
   inSkyburst:
     'IceCube alerts appear as green triangles. The first notice is sent automatically, and a second one with a more careful position follows. [icecube-gcn]',
+  accessed: '26 December 2026',
   sources: {
     'icecube-2013': {
       authors: 'IceCube Collaboration',
