@@ -46,6 +46,20 @@ connection.
 changes the star or a planet. Playing and jumping only choose a moment from that result. The formulas are kept apart from the
 page in `physics.ts`, `starLife.ts` and `simulate.ts`, and tests compare them with the real Solar System.
 
+**The demo answers its own requests.** It is the same website without a server. `demo/answer.ts` answers the requests of the
+page from a saved copy of real events, so the other pages do not know the difference. A running Skyburst stores a newer copy in a
+GitHub release about once an hour, and a small function passes it on. If that fails, the copy inside the build is shown.
+
+**News are collected by the server.** `event-service` reads the feeds of NASA and ESO once an hour and stores the articles. Visitors
+get them even while a feed is down, and the publishers do not see who reads them. In the demo a small function does this job.
+
+**Articles and replays are code.** The encyclopedia and the famous events are typed files in the frontend, not database
+entries, because they change only together with the site. The texts cite their sources, and tests fail when a cited source is
+missing or a listed one is never cited.
+
+**One map for every page.** The live sky, the guide and the replays draw with the same `SkyMap`, so an explanation always looks
+like the thing it explains.
+
 **No Kubernetes, no NoSQL.** GCN sends a few hundred notices a day. Two services and one relational database handle that with a lot of
 room.
 
@@ -54,6 +68,9 @@ room.
 Both services are organised by feature. Inside a feature, controllers translate HTTP, services hold the rules and
 repositories contain the SQL. `ArchitectureTest` fails the build when a controller skips the service layer, when business
 code depends on web classes, or when features depend on each other in a circle.
+
+The frontend has one folder per page: `live`, `guide`, `famous`, `news`, `stars` and `encyclopedia`. Shared parts such as the map
+(`sky`), the event details (`events`) and the sources (`citations`) have their own folders.
 
 ## Security
 
@@ -65,7 +82,6 @@ code depends on web classes, or when features depend on each other in a circle.
   size are limited. Visitors' browsers never contact the feeds themselves.
 - Containers run without root rights. Compose publishes ports on `127.0.0.1` only.
 - GCN credentials come from the environment, are never logged and are used only by `ingest-service`, which has no public port.
-
 - Watches need no account, so their number is limited per visitor and for the whole site.
 
 [deployment.md](deployment.md) describes how to run Skyburst on a public server.
