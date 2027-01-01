@@ -1,5 +1,5 @@
 # Builds either Java service: docker build --build-arg SERVICE=event-service .
-FROM maven:3.9-eclipse-temurin-21 AS build
+FROM maven:3.10.2-eclipse-temurin-27 AS build
 ARG SERVICE
 WORKDIR /src
 # Dependencies change less often than code, so they get a layer of their own.
@@ -14,7 +14,7 @@ RUN mvn -B -q package -pl ${SERVICE} -am -DskipTests \
  && java -Djarmode=tools -jar ${SERVICE}/target/${SERVICE}-*.jar extract --destination /app \
  && mv /app/${SERVICE}-*.jar /app/service.jar
 
-FROM eclipse-temurin:21-jre-alpine
+FROM eclipse-temurin:25-jre-alpine
 # Fixes that are newer than the base image.
 RUN apk upgrade --no-cache
 RUN adduser -S -u 10001 skyburst
