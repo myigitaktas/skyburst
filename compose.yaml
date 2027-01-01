@@ -97,7 +97,7 @@ services:
 
   # Sends the events to the public demo, see docs/deployment.md.
   demo-publisher:
-    image: node:22-alpine
+    image: node:26-alpine
     profiles: [demo]
     command: node /scripts/publish-snapshot.mjs
     init: true
@@ -113,13 +113,13 @@ services:
       frontend: { condition: service_started }
 
   prometheus:
-    image: prom/prometheus:v3.8.0
+    image: prom/prometheus:v3.17.0
     profiles: [monitoring]
     volumes: ["./deploy/prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro"]
     ports: ["127.0.0.1:9090:9090"]
 
   grafana:
-    image: grafana/grafana:12.3.0
+    image: grafana/grafana:13.4.1
     profiles: [monitoring]
     environment:
       GF_AUTH_ANONYMOUS_ENABLED: "true"
